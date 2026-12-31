@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>@font-face{font-family:Fredoka;font-weight:300 700;font-display:swap;src:url(fonts/fredoka.woff2)}@font-face{font-family:Nunito;font-weight:200 1000;font-display:swap;src:url(fonts/nunito.woff2)}</style>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#21152b);--ink:light-dark(#35152b,#fbeef4);--soft:light-dark(#79566c,#cbaebf);--line:light-dark(#ead9e2,#4b3459);--field:light-dark(#fff,#2d1e39);--wall:light-dark(#ffd257,#51407f);--wall2:light-dark(#f7c238,#463670);--floor:light-dark(#9c4a63,#38203f);--red:light-dark(#cf3a22,#ff8168);--onred:light-dark(#fff,#2b0f0a);--sky:light-dark(#9fdcf5,#1a1f4d)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#21152b);--ink:light-dark(#35152b,#fbeef4);--soft:light-dark(#79566c,#cbaebf);--line:light-dark(#ead9e2,#4b3459);--field:light-dark(#fff,#2d1e39);--wall:light-dark(#ffd257,#51407f);--wall2:light-dark(#f7c238,#463670);--floor:light-dark(#9c4a63,#38203f);--red:light-dark(#cf3a22,#ff8168);--onred:light-dark(#fff,#2b0f0a);--sky:light-dark(#9fdcf5,#1a1f4d);--bed:#e4472b;--bed2:#b52f18;--curtain:#3f9ac4;--curtain2:#1f6485;--rug:#f7d2c4;--rug2:#f0b7a6}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
@@ -38,6 +38,13 @@ form.row{display:flex;gap:8px;margin:16px 0}li form.row{flex:1;margin:4px 0}form
 .note{font-size:14px;color:var(--soft)}
 #toast{position:fixed;left:16px;right:16px;bottom:16px;max-width:420px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 6px 6px 16px;display:flex;align-items:center;justify-content:space-between}
 #toast button{text-decoration:underline}[hidden]{display:none!important}
+#paint{border:2px solid var(--line);margin-bottom:14px}#paint[aria-expanded=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#colours{border:2px solid var(--line);border-radius:16px;padding:14px 14px 10px;margin-bottom:18px}
+#colours fieldset{border:0;margin:0 0 12px;padding:0}#colours legend{padding:0;font-weight:700;margin-bottom:4px}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px}
+.sw button,.sw input{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;border:5px solid var(--bg);box-shadow:inset 0 0 0 1px #0004;background-clip:padding-box;cursor:pointer}
+.sw [aria-pressed=true],.sw input.on{outline:3px solid var(--ink);outline-offset:-2px}
+.sw input{appearance:none;background:conic-gradient(#e4472b,#ffd257,#6cbf5a,#3f9ac4,#8e6bd1,#e86aa6,#e4472b) padding-box}.sw input::-webkit-color-swatch-wrapper,.sw input::-webkit-color-swatch{opacity:0}
 dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);padding:22px;width:min(92vw,400px)}dialog::backdrop{background:#0008}
 dialog h2{margin:0 0 12px;font-size:26px}dialog label{display:block;margin-bottom:14px}dialog .foot{justify-content:flex-end}
 .junk,.tidy{transition:opacity .4s,transform .4s;transform-box:fill-box;transform-origin:center}.junk.gone{opacity:0;transform:translateY(-18px) scale(.5)}.tidy.gone{opacity:0}
@@ -49,6 +56,8 @@ dialog h2{margin:0 0 12px;font-size:26px}dialog label{display:block;margin-botto
 <section class="list">
 <h1 id="title"></h1><p id="status" role="status"></p>
 <div id="rooms" role="group" aria-label="Rooms"></div>
+<button id="paint" aria-expanded="false" aria-controls="colours">Change colours</button>
+<div id="colours" hidden></div>
 <ul id="tasks"></ul>
 <form class="row" id="add"><input id="newTask" aria-label="New job" placeholder="Add a job" maxlength="120" autocomplete="off"><button class="main">Add</button></form>
 <div class="foot"><button id="reset">Start again</button><button id="delRoom">Delete room</button></div>
@@ -96,8 +105,8 @@ const plate=(x,y,c=C)=>box(x-15,y,30,5,c,2);
 const web=(x,y)=>line(`M${x} ${y}l-34 4M${x} ${y}l-26 22M${x} ${y}l-5 32M${x-13} ${y+2}q4 6 3 7t7 4M${x-24} ${y+3}q7 9 6 12t14 8`,'#fff',1.6);
 const bin=(x,y)=>path(`M${x} ${y}h28l-4 34h-20z`,G)+box(x-2,y-3,32,6,'#6f7c88',3)+line(`M${x+9} ${y+9}l1 18M${x+19} ${y+9}l-1 18`,'#6f7c88',2);
 const windowAt=(x,y)=>({b:at(x,y,box(0,0,64,88,C)+box(6,6,52,76,'var(--sky)',1)+dot(45,22,7,'#fff3b8')+line('M32 6v76M6 44h52',C,4)+line('M-8-5h80',W,5)),
- m:at(x,y,path('M-6-4h38v98h-38z',B)+path('M32-4h38v98H32z',B)+line('M4 2v88M15 2v88M25 2v88M40 2v88M50 2v88M61 2v88',B2,2)),
- t:at(x,y,path('M-6-4h18q0 50-10 98h-8z',B)+path('M70-4H52q0 50 10 98h8z',B))});
+ m:at(x,y,path('M-6-4h38v98h-38z','var(--curtain)')+path('M32-4h38v98H32z','var(--curtain)')+line('M4 2v88M15 2v88M25 2v88M40 2v88M50 2v88M61 2v88','var(--curtain2)',2)),
+ t:at(x,y,path('M-6-4h18q0 50-10 98h-8z','var(--curtain)')+path('M70-4H52q0 50 10 98h8z','var(--curtain)'))});
 const teddy=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})">${dot(-9,-26,5,'#a8673a')+dot(9,-26,5,'#a8673a')+dot(-11,11,7,'#a8673a')+dot(11,11,7,'#a8673a')+dot(0,2,13,'#a8673a',14)+dot(0,4,7,'#e0b184',8)+dot(0,-18,12,'#a8673a')+dot(0,-14,5,'#e0b184',4)+dot(-4,-20,1.6,'#35152b')+dot(4,-20,1.6,'#35152b')+dot(0,-16,1.8,'#35152b')}</g>`;
 // Each job is drawn as b: always there, m: the mess until it is ticked, t: how it looks once tidy.
 const COMMON={
@@ -121,8 +130,8 @@ const bedEnds=box(112,128,14,102,W)+box(120,140,176,58,C,14)+box(120,214,176,8,W
 const sofa=box(108,134,190,60,'#2d7fa6',18)+box(120,172,166,34,B,8)+box(96,156,30,64,'#2d7fa6',13)+box(280,156,30,64,B2,13)+box(122,204,162,14,B2)+box(110,218,10,12,W2,2)+box(286,218,10,12,W2,2);
 const SCENE={
 bedroom:{b:shelf+lamp+bedEnds,art:{bed:{b:'',
- m:at(150,166,box(-26,-13,56,26,'#fff',12),-24)+path('M152 178q14-22 34-10 16-20 40-6 26-16 44 6 24-4 20 24l6 34q-14 14-28 2-10 18-30 4-18 16-34-2-22 12-32-8-22-4-20-44z',R)+line('M176 180q16 14 8 32M222 172q-6 18 8 34M262 178q-14 12-6 26',R2,4),
- t:box(130,146,58,26,'#fff',12)+box(120,168,176,46,R,10)+box(120,168,176,12,C,6)+box(120,198,176,16,R2,6)+teddy(212,160,.7)}}},
+ m:at(150,166,box(-26,-13,56,26,'#fff',12),-24)+path('M152 178q14-22 34-10 16-20 40-6 26-16 44 6 24-4 20 24l6 34q-14 14-28 2-10 18-30 4-18 16-34-2-22 12-32-8-22-4-20-44z','var(--bed)')+line('M176 180q16 14 8 32M222 172q-6 18 8 34M262 178q-14 12-6 26','var(--bed2)',4),
+ t:box(130,146,58,26,'#fff',12)+box(120,168,176,46,'var(--bed)',10)+box(120,168,176,12,C,6)+box(120,198,176,16,'var(--bed2)',6)+teddy(212,160,.7)}}},
 living:{b:picture+box(322,176,72,44,W)+line('M358 178v40',W2,2)+box(318,128,80,46,'#35152b')+box(323,133,70,36,B2,2)+sofa+box(128,238,146,9,W,3)+box(138,246,9,28,W2,2)+box(255,246,9,28,W2,2),art:{
  cushions:{b:'',m:at(116,232,box(0,0,36,32,O,8),-28)+at(196,148,box(0,0,36,34,Y,8),35)+path('M232 170q24-14 46 4l8 40q-14 10-22-2-10 14-20 0-12 6-14-8z',R)+line('M246 176q6 14 0 30M264 176q-2 14 4 28',R2,3),t:box(130,144,38,34,O,8)+box(236,144,38,34,Y,8)+box(176,164,50,26,R)+line('M176 172h50M176 182h50',R2,3)},
  table:{b:'',m:dot(218,238,24,SLIME,4)+path('M206 238h12v14q-6 6-6 0t-6-3z',SLIME)+dot(168,238,8,MUD,2),t:star(238,234)},
@@ -167,12 +176,36 @@ function plan(r){
  }
  return out;
 }
+// Colours are kept for each room. The empty choice is the original colour.
+const PARTS=[['wall','Walls'],['bed','Bed sheets'],['curtain','Curtains'],['floor','Carpet'],['rug','Rug']];
+const PAINT=[['Red','#e4472b'],['Orange','#ff9a4d'],['Yellow','#ffd257'],['Green','#7cc36a'],['Mint','#a9e3d0'],['Sky blue','#8fd0f0'],['Blue','#3f74c4'],['Lilac','#c3a6ee'],['Purple','#7f55b8'],['Pink','#f9a8c9'],['Hot pink','#e2508f'],['White','#fdf8f0'],['Grey','#a9b2bb'],['Brown','#8a5a3c']];
+const colour=(r,k)=>r.colours&&/^#[0-9a-f]{6}$/i.test(r.colours[k])?r.colours[k]:'';
+const parts=r=>PARTS.filter(([k])=>k==='bed'?r.kind==='bedroom':k==='curtain'?r.kind!=='bathroom'||plan(r).some(x=>x.k==='window'):true);
+function paint(){
+ const r=cur(),s=document.querySelector('.scene').style;
+ for(const [k] of PARTS){const c=colour(r,k);for(const [v,x] of [['--'+k,c],['--'+k+'2',c&&`color-mix(in srgb,${c} ${k==='wall'?92:76}%,#35152b)`]])c?s.setProperty(v,x):s.removeProperty(v)}
+ document.querySelectorAll('meta[name=theme-color]').forEach(m=>{m.dataset.was??=m.content;m.content=colour(r,'wall')||m.dataset.was});
+}
+function palette(){
+ const r=cur(),open=$('paint').getAttribute('aria-expanded')==='true';$('colours').hidden=!open;if(!open)return;
+ const set=(k,c)=>{r.colours={...r.colours,[k]:c};save();paint();mark()};
+ const mark=()=>$('colours').querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===colour(r,b.dataset.k)));
+ const own=()=>$('colours').querySelectorAll('input').forEach(i=>{const c=colour(r,i.dataset.k);i.classList.toggle('on',!!c&&!PAINT.some(p=>p[1]===c))});
+ $('colours').replaceChildren(...parts(r).map(([k,name])=>{
+  const g=el('div',{className:'sw'}),pick=c=>{set(k,c);own()};
+  for(const [n,c] of PAINT){const b=el('button',{type:'button',title:n,onclick(){pick(b.getAttribute('aria-pressed')==='true'?'':c)}});b.dataset.k=k;b.dataset.c=c;b.style.backgroundColor=c;b.setAttribute('aria-label',name+': '+n);g.append(b)}
+  const i=el('input',{type:'color',id:'mix-'+k,title:'Any colour',value:colour(r,k)||'#e4472b',oninput(){pick(i.value)}});i.dataset.k=k;i.setAttribute('aria-label',name+': choose any colour');g.append(i);
+  return el('fieldset',{},el('legend',{textContent:name}),g)}),
+  el('button',{type:'button',id:'plain',textContent:'Use original colours',onclick(){change('Original colours are back',()=>{delete r.colours})}}));
+ mark();own();
+}
+$('paint').onclick=()=>{$('paint').setAttribute('aria-expanded',$('paint').getAttribute('aria-expanded')!=='true');palette()};
 let drawn;
 function art(){
  const r=cur(),p=plan(r),key=r.id+r.kind+p.map(x=>x.k);
  if(drawn!==key){drawn=key;$('art').innerHTML=
  `<rect x="-600" y="-600" width="1600" height="810" fill="var(--wall)"/>${Array.from({length:32},(_,i)=>`<rect x="${i*50-600}" y="-600" width="22" height="810" fill="var(--wall2)"/>`).join('')}<rect x="-600" y="208" width="1600" height="1500" fill="var(--floor)"/><rect x="-600" y="202" width="1600" height="9" fill="#fff6ea"/>`
- +dot(204,262,172,'#f0b7a6',34)+dot(204,262,148,'#f7d2c4',26)+`<ellipse cx="206" cy="229" rx="116" ry="8" fill="#35152b" opacity=".25"/>`
+ +dot(204,262,172,'var(--rug2)',34)+dot(204,262,148,'var(--rug)',26)+`<ellipse cx="206" cy="229" rx="116" ry="8" fill="#35152b" opacity=".25"/>`
  +(p.some(x=>x.k==='window')||r.kind==='bathroom'?'':COMMON.window.b+COMMON.window.t)+(SCENE[r.kind]||SCENE.other).b
  +p.map(x=>x.a.b).join('')+p.map(x=>`<g class="tidy" data-k="${x.k}">${x.a.t}</g>`).join('')
  +[...p].sort((a,b)=>(b.k==='floor')-(a.k==='floor')).map(x=>`<g class="junk" data-k="${x.k}">${x.a.m}</g>`).join('')}
@@ -191,7 +224,7 @@ function draw(){
   const li=el('li',{className:t.done?'done':''}),c=el('input',{type:'checkbox',id:'t-'+t.id,checked:t.done,onchange(){t.done=c.checked;li.className=t.done?'done':'';save();status()}});
   li.append(el('label',{},c,el('span',{textContent:t.text})),icon('edit','Edit '+t.text,()=>{editing=t.id;draw();$('editTask').focus()}),icon('del','Delete '+t.text,()=>change('Job deleted',()=>r.tasks=r.tasks.filter(x=>x!==t))));
   return li}));
- $('delRoom').hidden=S.rooms.length<2;
+ $('delRoom').hidden=S.rooms.length<2;palette();paint();
 }
 function status(){const T=cur().tasks,d=T.filter(t=>t.done).length;$('status').textContent=!T.length?'No jobs yet. Add your first one below.':d===T.length?`All ${d} jobs done. The room is tidy!`:`${d} of ${T.length} jobs done`;$('reset').disabled=!d;$('reset').style.opacity=d?1:.45;art()}
 function change(msg,fn){before=JSON.stringify(S);fn();save();draw();$('msg').textContent=msg;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,7000)}
