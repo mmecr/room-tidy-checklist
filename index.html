@@ -3,11 +3,11 @@
 <title>Room tidy checklist</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="A room tidying checklist. Tick off jobs and watch the clutter disappear.">
-<meta name="theme-color" content="#f7c238" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#463670" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffd257" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#51407f" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>@font-face{font-family:Fredoka;font-weight:300 700;font-display:swap;src:url(fonts/fredoka.woff2)}@font-face{font-family:Nunito;font-weight:200 1000;font-display:swap;src:url(fonts/nunito.woff2)}</style>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#21152b);--ink:light-dark(#35152b,#fbeef4);--soft:light-dark(#79566c,#cbaebf);--line:light-dark(#ead9e2,#4b3459);--field:light-dark(#fff,#2d1e39);--wall:light-dark(#ffd257,#51407f);--wall2:light-dark(#f7c238,#463670);--floor:light-dark(#9c4a63,#38203f);--red:light-dark(#cf3a22,#ff8168);--onred:light-dark(#fff,#2b0f0a);--sky:light-dark(#9fdcf5,#1a1f4d);--bed:#e4472b;--bed2:#b52f18;--curtain:#3f9ac4;--curtain2:#1f6485;--rug:#f7d2c4;--rug2:#f0b7a6}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#21152b);--ink:light-dark(#35152b,#fbeef4);--soft:light-dark(#79566c,#cbaebf);--line:light-dark(#ead9e2,#4b3459);--field:light-dark(#fff,#2d1e39);--wall:light-dark(#ffd257,#51407f);--floor:light-dark(#9c4a63,#38203f);--red:light-dark(#cf3a22,#ff8168);--onred:light-dark(#fff,#2b0f0a);--sky:light-dark(#9fdcf5,#1a1f4d);--bed:#e4472b;--bed2:#b52f18;--curtain:#3f9ac4;--curtain2:#1f6485;--rug:#f7d2c4;--rug2:#f0b7a6}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
@@ -187,7 +187,7 @@ const colour=(r,k)=>r.colours&&/^#[0-9a-f]{6}$/i.test(r.colours[k])?r.colours[k]
 const parts=r=>PARTS.filter(([k])=>k==='bed'?r.kind==='bedroom':k==='curtain'?r.kind!=='bathroom'||plan(r).some(x=>x.k==='window'):true);
 function paint(){
  const r=cur(),s=document.querySelector('.scene').style;
- for(const [k] of PARTS){const c=colour(r,k);for(const [v,x] of [['--'+k,c],['--'+k+'2',c&&`color-mix(in srgb,${c} ${k==='wall'?92:76}%,#35152b)`]])c?s.setProperty(v,x):s.removeProperty(v)}
+ for(const [k] of PARTS){const c=colour(r,k);for(const [v,x] of [['--'+k,c],['--'+k+'2',c&&`color-mix(in srgb,${c} ${76}%,#35152b)`]])c?s.setProperty(v,x):s.removeProperty(v)}
  document.querySelectorAll('meta[name=theme-color]').forEach(m=>{m.dataset.was??=m.content;m.content=colour(r,'wall')||m.dataset.was});
 }
 function palette(){
@@ -208,7 +208,7 @@ let drawn;
 function art(){
  const r=cur(),p=plan(r),key=r.id+r.kind+p.map(x=>x.k);
  if(drawn!==key){drawn=key;$('art').innerHTML=
- `<rect x="-600" y="-600" width="1600" height="810" fill="var(--wall)"/>${Array.from({length:32},(_,i)=>`<rect x="${i*50-600}" y="-600" width="22" height="810" fill="var(--wall2)"/>`).join('')}<rect x="-600" y="208" width="1600" height="1500" fill="var(--floor)"/><rect x="-600" y="202" width="1600" height="9" fill="#fff6ea"/>`
+ `<rect x="-600" y="-600" width="1600" height="810" fill="var(--wall)"/><rect x="-600" y="208" width="1600" height="1500" fill="var(--floor)"/><rect x="-600" y="202" width="1600" height="9" fill="#fff6ea"/>`
  +dot(204,262,172,'var(--rug2)',34)+dot(204,262,148,'var(--rug)',26)+`<ellipse cx="206" cy="229" rx="116" ry="8" fill="#35152b" opacity=".25"/>`
  +(p.some(x=>x.k==='window')||r.kind==='bathroom'?'':COMMON.window.b+COMMON.window.t)+(SCENE[r.kind]||SCENE.other).b
  +p.map(x=>x.a.b).join('')+p.map(x=>`<g class="tidy" data-k="${x.k}">${x.a.t}</g>`).join('')
