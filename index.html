@@ -106,10 +106,11 @@ const pen=(x,y,a,c)=>at(x,y,box(0,-2.5,22,5,c,1)+path('M22-2.5l7 2.5-7 2.5z',C)+
 const plate=(x,y,c=C)=>box(x-15,y,30,5,c,2);
 const web=(x,y)=>line(`M${x} ${y}l-34 4M${x} ${y}l-26 22M${x} ${y}l-5 32M${x-13} ${y+2}q4 6 3 7t7 4M${x-24} ${y+3}q7 9 6 12t14 8`,'#fff',1.6);
 const bin=(x,y)=>path(`M${x} ${y}h28l-4 34h-20z`,G)+box(x-2,y-3,32,6,'#6f7c88',3)+line(`M${x+9} ${y+9}l1 18M${x+19} ${y+9}l-1 18`,'#6f7c88',2);
-const slats=(n,gap)=>Array.from({length:n},(_,i)=>box(-3,4+i*gap,70,gap-1.5,'var(--curtain)',1.5)+box(-3,2+i*gap+gap*.7,70,gap*.3,'var(--curtain2)',1)).join('');
+// A blackout roller blind: plain fabric of the given length, on a roll at the top of the window.
+const blind=(len,roll)=>box(-4,0,72,len,'var(--curtain)',1)+box(-4,len-6,72,6,'var(--curtain2)',2)+line(`M32 ${len}v7`,C,2)+dot(32,len+9,3,C)+box(-7,-roll/2-1,78,roll,'var(--curtain2)',roll/2)+box(-3,-roll/2+1,70,roll*.3,'var(--curtain)',2)+box(-10,-roll/2-2,5,roll+2,C,2)+box(69,-roll/2-2,5,roll+2,C,2);
 const windowAt=(x,y)=>({b:at(x,y,box(0,0,64,88,C)+box(6,6,52,76,'var(--sky)',1)+dot(45,30,7,'#fff3b8')+line('M32 6v76M6 44h52',C,4)),
- m:at(x,y,slats(10,8.6)+box(-5,-5,74,9,'var(--curtain2)',3)+line('M61 4v92',C,1.5)+dot(61,97,3,C)),
- t:at(x,y,slats(4,3.6)+box(-5,-5,74,9,'var(--curtain2)',3)+line('M61 4v60',C,1.5)+dot(61,65,3,C))});
+ m:at(x,y,blind(92,9)),
+ t:at(x,y,blind(17,14))});
 const teddy=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})">${dot(-9,-26,5,'#a8673a')+dot(9,-26,5,'#a8673a')+dot(-11,11,7,'#a8673a')+dot(11,11,7,'#a8673a')+dot(0,2,13,'#a8673a',14)+dot(0,4,7,'#e0b184',8)+dot(0,-18,12,'#a8673a')+dot(0,-14,5,'#e0b184',4)+dot(-4,-20,1.6,'#35152b')+dot(4,-20,1.6,'#35152b')+dot(0,-16,1.8,'#35152b')}</g>`;
 // Each job is drawn as b: always there, m: the mess until it is ticked, t: how it looks once tidy.
 const COMMON={
