@@ -4,7 +4,7 @@ A small web app for tidying a room, one job at a time. Each job has its own mess
 
 - Ready-made lists for a bedroom, living room, kitchen and bathroom
 - Add, edit and delete jobs and rooms, with undo. The picture is matched to words in the job, such as "toys" or "socks"
-- Change the colours of the walls, bed sheets, curtains, carpet and rug in each room
+- Change the colours of the walls, bed sheets, blinds, carpet and rug in each room
 - Works without internet once it has been opened
 - Lists stay on the phone that made them
 

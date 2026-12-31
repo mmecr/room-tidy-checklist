@@ -69,7 +69,7 @@ dialog h2{margin:0 0 12px;font-size:26px}dialog label{display:block;margin-botto
 {
 const $=i=>document.getElementById(i),KEY='room-tidy-v1';
 const P={
-bedroom:['Bedroom',['Open the curtains','Make the bed','Pick up clothes','Put rubbish in the bin','Pick up toys','Put pens and pencils away','Put books back on the shelf','Take cups and plates to the kitchen','Dust the shelf','Vacuum the floor']],
+bedroom:['Bedroom',['Open the blinds','Make the bed','Pick up clothes','Put rubbish in the bin','Pick up toys','Put pens and pencils away','Put books back on the shelf','Take cups and plates to the kitchen','Dust the shelf','Vacuum the floor']],
 living:['Living room',['Put rubbish in a bag','Take cups and plates to the kitchen','Put away things that belong in other rooms','Stack books and magazines','Tidy remotes, chargers and cables','Straighten cushions and fold blankets','Wipe the coffee table','Dust the shelves and TV stand','Vacuum the sofa and floor']],
 kitchen:['Kitchen',['Put away clean dishes','Wash up or load the dishwasher','Throw out old food from the fridge','Clear the worktops','Wipe the worktops','Wipe the hob','Clean the sink','Empty the bin and recycling','Sweep and mop the floor']],
 bathroom:['Bathroom',['Pick up towels and clothes','Throw away empty bottles','Put toiletries back in their place','Wipe the mirror','Clean the sink and taps','Clean the bath or shower','Clean the toilet','Hang up fresh towels','Empty the bin','Mop the floor']],
@@ -78,9 +78,9 @@ const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const room=(k,n)=>({id:id(),kind:k,name:n||P[k][0],tasks:P[k][1].map(t=>({id:id(),text:t,done:false}))});
 let S,editing=null,before=null,timer;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch{}
-if(!S||!Array.isArray(S.rooms)||!S.rooms.length){const r=['bedroom','living','kitchen','bathroom'].map(k=>room(k));S={v:2,rooms:r,cur:r[0].id,draft:''}}
+if(!S||!Array.isArray(S.rooms)||!S.rooms.length){const r=['bedroom','living','kitchen','bathroom'].map(k=>room(k));S={v:3,rooms:r,cur:r[0].id,draft:''}}
 // Version 2 gave the bedroom a new list. Keep ticks, and any jobs people added or reworded themselves.
-if(S.v!==2){
+if(!S.v){
  const OLD={'Open the curtains and a window':0,'Make the bed':1,'Put dirty clothes in the laundry basket':2,'Fold or hang up clean clothes':2,'Put rubbish in a bag':3,'Put away anything left on the floor':4,'Take cups and plates to the kitchen':7,'Dust the surfaces':8,'Vacuum the floor':9,'Clear the bedside table':-1};
  for(const r of S.rooms)if(r.kind==='bedroom'&&r.tasks.some(t=>t.text in OLD)){
   const list=P.bedroom[1].map((text,i)=>{const was=r.tasks.filter(t=>OLD[t.text]===i);return{id:id(),text,done:was.length>0&&was.every(t=>t.done),gone:!was.length&&[0,7,8,9].includes(i)}}).filter(t=>!t.gone).map(({id,text,done})=>({id,text,done}));
@@ -88,6 +88,8 @@ if(S.v!==2){
  }
  S.v=2;
 }
+// Version 3 swapped the curtains for blinds. The colour people chose for the curtains carries over.
+if(S.v===2){for(const r of S.rooms)for(const t of r.tasks)if(t.text==='Open the curtains')t.text='Open the blinds';S.v=3}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{$('note').textContent='This browser is blocking storage, so your lists will be lost when you close the page.'}};
 const cur=()=>S.rooms.find(r=>r.id===S.cur)||S.rooms[0];
 
@@ -104,9 +106,10 @@ const pen=(x,y,a,c)=>at(x,y,box(0,-2.5,22,5,c,1)+path('M22-2.5l7 2.5-7 2.5z',C)+
 const plate=(x,y,c=C)=>box(x-15,y,30,5,c,2);
 const web=(x,y)=>line(`M${x} ${y}l-34 4M${x} ${y}l-26 22M${x} ${y}l-5 32M${x-13} ${y+2}q4 6 3 7t7 4M${x-24} ${y+3}q7 9 6 12t14 8`,'#fff',1.6);
 const bin=(x,y)=>path(`M${x} ${y}h28l-4 34h-20z`,G)+box(x-2,y-3,32,6,'#6f7c88',3)+line(`M${x+9} ${y+9}l1 18M${x+19} ${y+9}l-1 18`,'#6f7c88',2);
-const windowAt=(x,y)=>({b:at(x,y,box(0,0,64,88,C)+box(6,6,52,76,'var(--sky)',1)+dot(45,22,7,'#fff3b8')+line('M32 6v76M6 44h52',C,4)+line('M-8-5h80',W,5)),
- m:at(x,y,path('M-6-4h38v98h-38z','var(--curtain)')+path('M32-4h38v98H32z','var(--curtain)')+line('M4 2v88M15 2v88M25 2v88M40 2v88M50 2v88M61 2v88','var(--curtain2)',2)),
- t:at(x,y,path('M-6-4h18q0 50-10 98h-8z','var(--curtain)')+path('M70-4H52q0 50 10 98h8z','var(--curtain)'))});
+const slats=(n,gap)=>Array.from({length:n},(_,i)=>box(-3,4+i*gap,70,gap-1.5,'var(--curtain)',1.5)+box(-3,2+i*gap+gap*.7,70,gap*.3,'var(--curtain2)',1)).join('');
+const windowAt=(x,y)=>({b:at(x,y,box(0,0,64,88,C)+box(6,6,52,76,'var(--sky)',1)+dot(45,30,7,'#fff3b8')+line('M32 6v76M6 44h52',C,4)),
+ m:at(x,y,slats(10,8.6)+box(-5,-5,74,9,'var(--curtain2)',3)+line('M61 4v92',C,1.5)+dot(61,97,3,C)),
+ t:at(x,y,slats(4,3.6)+box(-5,-5,74,9,'var(--curtain2)',3)+line('M61 4v60',C,1.5)+dot(61,65,3,C))});
 const teddy=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})">${dot(-9,-26,5,'#a8673a')+dot(9,-26,5,'#a8673a')+dot(-11,11,7,'#a8673a')+dot(11,11,7,'#a8673a')+dot(0,2,13,'#a8673a',14)+dot(0,4,7,'#e0b184',8)+dot(0,-18,12,'#a8673a')+dot(0,-14,5,'#e0b184',4)+dot(-4,-20,1.6,'#35152b')+dot(4,-20,1.6,'#35152b')+dot(0,-16,1.8,'#35152b')}</g>`;
 // Each job is drawn as b: always there, m: the mess until it is ticked, t: how it looks once tidy.
 const COMMON={
@@ -177,7 +180,7 @@ function plan(r){
  return out;
 }
 // Colours are kept for each room. The empty choice is the original colour.
-const PARTS=[['wall','Walls'],['bed','Bed sheets'],['curtain','Curtains'],['floor','Carpet'],['rug','Rug']];
+const PARTS=[['wall','Walls'],['bed','Bed sheets'],['curtain','Blinds'],['floor','Carpet'],['rug','Rug']];
 const PAINT=[['Red','#e4472b'],['Orange','#ff9a4d'],['Yellow','#ffd257'],['Green','#7cc36a'],['Mint','#a9e3d0'],['Sky blue','#8fd0f0'],['Blue','#3f74c4'],['Lilac','#c3a6ee'],['Purple','#7f55b8'],['Pink','#f9a8c9'],['Hot pink','#e2508f'],['White','#fdf8f0'],['Grey','#a9b2bb'],['Brown','#8a5a3c']];
 const colour=(r,k)=>r.colours&&/^#[0-9a-f]{6}$/i.test(r.colours[k])?r.colours[k]:'';
 const parts=r=>PARTS.filter(([k])=>k==='bed'?r.kind==='bedroom':k==='curtain'?r.kind!=='bathroom'||plan(r).some(x=>x.k==='window'):true);
