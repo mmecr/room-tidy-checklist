@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Room tidy checklist</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A room tidying checklist. Tick off jobs and watch the clutter disappear.">
+<meta name="theme-color" content="#f7c238" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#463670" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>@font-face{font-family:Fredoka;font-weight:300 700;font-display:swap;src:url(fonts/fredoka.woff2)}@font-face{font-family:Nunito;font-weight:200 1000;font-display:swap;src:url(fonts/nunito.woff2)}</style>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#21152b);--ink:light-dark(#35152b,#fbeef4);--soft:light-dark(#79566c,#cbaebf);--line:light-dark(#ead9e2,#4b3459);--field:light-dark(#fff,#2d1e39);--wall:light-dark(#ffd257,#51407f);--wall2:light-dark(#f7c238,#463670);--floor:light-dark(#9c4a63,#38203f);--red:light-dark(#cf3a22,#ff8168);--onred:light-dark(#fff,#2b0f0a);--sky:light-dark(#9fdcf5,#1a1f4d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,button{font-family:Fredoka,Nunito,system-ui,sans-serif}
+button,input,select{font-size:16px;color:inherit;min-height:44px}
+input,select{font-family:inherit;background:var(--field);border:2px solid var(--line);border-radius:12px;padding:8px 12px;width:100%}
+button{font-weight:500;background:none;border:0;border-radius:12px;padding:8px 14px;cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.main{background:var(--red);color:var(--onred)}
+.scene{background:var(--wall)}
+.scene svg{display:block;width:100%;height:clamp(220px,38vh,330px)}
+.list{padding:18px 16px 90px;max-width:640px;margin:auto}
+h1{font-weight:600;font-size:clamp(32px,8vw,44px);line-height:1.05;margin:0}
+#status{margin:6px 0 14px;color:var(--soft)}
+#rooms{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+#rooms button{border:2px solid var(--line)}
+#rooms [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line);padding:4px 0}
+li label{flex:1;display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;overflow-wrap:anywhere}
+li input[type=checkbox]{appearance:none;flex:none;width:30px;height:30px;min-height:0;padding:0;border:3px solid var(--ink);border-radius:9px;display:grid;place-items:center;cursor:pointer}
+li input:checked{background:var(--red);border-color:var(--red)}
+li input:checked::after{content:"";width:7px;height:13px;border:solid var(--onred);border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.done span{text-decoration:line-through;color:var(--soft)}
+.icon{flex:none;width:44px;padding:11px;color:var(--soft)}.icon svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+form.row{display:flex;gap:8px;margin:16px 0}li form.row{flex:1;margin:4px 0}form.row button{flex:none}
+.foot{display:flex;flex-wrap:wrap;gap:8px}.foot button{border:2px solid var(--line)}
+.note{font-size:14px;color:var(--soft)}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;max-width:420px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 6px 6px 16px;display:flex;align-items:center;justify-content:space-between}
+#toast button{text-decoration:underline}[hidden]{display:none!important}
+dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);padding:22px;width:min(92vw,400px)}dialog::backdrop{background:#0008}
+dialog h2{margin:0 0 12px;font-size:26px}dialog label{display:block;margin-bottom:14px}dialog .foot{justify-content:flex-end}
+.junk{transition:opacity .35s,transform .35s;transform-box:fill-box;transform-origin:center}.junk.gone{opacity:0;transform:translateY(-24px) scale(.4)}
+@media(min-width:820px){body>main{display:grid;grid-template-columns:1.1fr 1fr;min-height:100vh}.scene svg{position:sticky;top:0;height:100vh}.list{width:100%;padding:44px 36px 90px}}
+@media(prefers-reduced-motion:reduce){.junk{transition:none}}
+</style></head><body>
+<main>
+<div class="scene"><svg id="art" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A room that gets tidier as you tick off jobs"></svg></div>
+<section class="list">
+<h1 id="title"></h1><p id="status" role="status"></p>
+<div id="rooms" role="group" aria-label="Rooms"></div>
+<ul id="tasks"></ul>
+<form class="row" id="add"><input id="newTask" aria-label="New job" placeholder="Add a job" maxlength="120" autocomplete="off"><button class="main">Add</button></form>
+<div class="foot"><button id="reset">Start again</button><button id="delRoom">Delete room</button></div>
+<p class="note" id="note">Your lists are saved in this browser, on this device only.</p>
+</section></main>
+<div id="toast" role="status" hidden><span id="msg"></span><button id="undo">Undo</button></div>
+<dialog id="dlg"><form id="roomForm"><h2>Add a room</h2><label>Name<input id="roomName" required maxlength="40" autocomplete="off"></label><label>Start with the list for<select id="roomKind"></select></label><div class="foot"><button type="button" id="cancel">Cancel</button><button class="main">Add room</button></div></form></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='room-tidy-v1';
+const P={
+bedroom:['Bedroom',['Open the curtains and a window','Put rubbish in a bag','Take cups and plates to the kitchen','Put dirty clothes in the laundry basket','Fold or hang up clean clothes','Make the bed','Clear the bedside table','Put away anything left on the floor','Dust the surfaces','Vacuum the floor']],
+living:['Living room',['Put rubbish in a bag','Take cups and plates to the kitchen','Put away things that belong in other rooms','Stack books and magazines','Tidy remotes, chargers and cables','Straighten cushions and fold blankets','Wipe the coffee table','Dust the shelves and TV stand','Vacuum the sofa and floor']],
+kitchen:['Kitchen',['Put away clean dishes','Wash up or load the dishwasher','Throw out old food from the fridge','Clear the worktops','Wipe the worktops','Wipe the hob','Clean the sink','Empty the bin and recycling','Sweep and mop the floor']],
+bathroom:['Bathroom',['Pick up towels and clothes','Throw away empty bottles','Put toiletries back in their place','Wipe the mirror','Clean the sink and taps','Clean the bath or shower','Clean the toilet','Hang up fresh towels','Empty the bin','Mop the floor']],
+other:['Empty list',[]]};
+const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const room=(k,n)=>({id:id(),kind:k,name:n||P[k][0],tasks:P[k][1].map(t=>({id:id(),text:t,done:false}))});
+let S,editing=null,before=null,timer;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch{}
+if(!S||!Array.isArray(S.rooms)||!S.rooms.length){const r=['bedroom','living','kitchen','bathroom'].map(k=>room(k));S={rooms:r,cur:r[0].id,draft:''}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{$('note').textContent='This browser is blocking storage, so your lists will be lost when you close the page.'}};
+const cur=()=>S.rooms.find(r=>r.id===S.cur)||S.rooms[0];
+
+const box=(x,y,w,h,f,r=4)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
+const F={
+bedroom:box(112,128,14,102,'#7a3d22')+box(120,140,176,40,'#fff6ea',14)+box(130,146,58,26,'#fff',12)+box(120,168,176,46,'#e4472b',10)+box(120,196,176,18,'#b52f18',6)+box(290,156,12,74,'#7a3d22')+box(120,214,176,8,'#5c2b17'),
+living:box(108,134,190,60,'#2d7fa6',18)+box(120,172,166,34,'#3f9ac4',8)+box(96,156,30,64,'#2d7fa6',13)+box(280,156,30,64,'#1f6485',13)+box(122,204,162,14,'#1f6485')+box(132,146,38,34,'#ff8f6b',8)+box(110,218,10,12,'#5c2b17',2)+box(286,218,10,12,'#5c2b17',2),
+kitchen:box(92,150,222,80,'#fff6ea')+box(86,142,234,12,'#7a3d22')+[98,170,242].map(x=>box(x,162,66,62,'#f0dcc6')+box(x+26,168,14,4,'#7a3d22',2)).join('')+box(256,100,12,42,'#8d9aa6')+box(236,100,32,8,'#8d9aa6')+box(112,122,46,20,'#e4472b',6)+box(106,120,58,5,'#b52f18',2),
+bathroom:box(100,156,210,56,'#fff',26)+box(92,152,226,12,'#e3e9ee',6)+box(120,192,170,20,'#d3dce3',10)+box(122,210,14,18,'#8d9aa6')+box(274,210,14,18,'#8d9aa6')+box(290,112,8,40,'#8d9aa6')+box(268,110,30,8,'#8d9aa6'),
+other:box(112,112,184,118,'#7a3d22')+[120,158,196].map(y=>box(120,y,168,30,'#56260f',2)).join('')+['#e4472b','#fff6ea','#3f9ac4','#ffd257'].map((c,i)=>box(126+i*13,162,11,26,c,1)).join('')+box(226,128,26,22,'#3f9ac4')};
+const J=[
+'<path d="M172 246l18-9 8 6h12l8-6 18 9-7 14-8-3v23h-34v-23l-8 3z" fill="#3f9ac4"/><path d="M187 270h34v10h-34z" fill="#2d7fa6"/>',
+box(58,262,46,9,'#e4472b',2)+box(62,253,40,9,'#fff6ea',2)+box(55,244,44,9,'#3f9ac4',2),
+'<path d="M262 256h24l-3 24h-18z" fill="#fff"/><path d="M286 261q10 0 8 8t-10 5" fill="none" stroke="#fff" stroke-width="4"/><path d="M264 260h20" stroke="#7a3d22" stroke-width="5"/>',
+'<path d="M128 262l10-8 11 4 6 10-7 10-13 1-8-7z" fill="#fff6ea"/><path d="M134 262l9 5 7-3M137 273l6-6" stroke="#c9b49c" stroke-width="2" fill="none"/>',
+'<path d="M314 238h15v18l16 9q5 11-6 11h-17q-8 0-8-8z" fill="#ffd257"/><path d="M314 243h15" stroke="#e4472b" stroke-width="4"/>',
+'<circle cx="244" cy="243" r="12" fill="#ff8f6b"/><path d="M233 239q11 7 22 1" stroke="#fff" stroke-width="3" fill="none"/>',
+'<path d="M80 226l34-5 6 13-34 6z" fill="#fff"/><path d="M88 229l20-3M90 234l20-3" stroke="#8d9aa6" stroke-width="2"/>',
+'<path d="M326 216h36l5 14-9 10h-28l-9-10z" fill="#f0dcc6"/><path d="M326 216l18 9 18-9" fill="#c9a987"/>'];
+let drawn;
+function art(){
+ const r=cur(),n=r.tasks.length,d=r.tasks.filter(t=>t.done).length;
+ if(drawn!==r.id+r.kind){drawn=r.id+r.kind;$('art').innerHTML=
+ `<rect x="-600" y="-600" width="1600" height="810" fill="var(--wall)"/>${Array.from({length:32},(_,i)=>`<rect x="${i*50-600}" y="-600" width="22" height="810" fill="var(--wall2)"/>`).join('')}<rect x="-600" y="208" width="1600" height="1500" fill="var(--floor)"/><rect x="-600" y="202" width="1600" height="9" fill="#fff6ea"/>
+ ${box(34,40,64,88,'#fff6ea')}${box(40,46,52,76,'var(--sky)',1)}<path d="M66 46v76M40 84h52" stroke="#fff6ea" stroke-width="4"/><circle cx="79" cy="62" r="7" fill="#fff3b8"/>
+ ${box(172,36,76,54,'#7a3d22',2)}${box(178,42,64,42,'#fff6ea',1)}<path d="M178 84l20-26 14 16 10-10 20 20z" fill="#e4472b"/>
+ <path d="M345 208v-92" stroke="#7a3d22" stroke-width="6"/><path d="M326 80h38l13 38h-64z" fill="#ff8f6b"/><ellipse cx="345" cy="209" rx="20" ry="5" fill="#7a3d22"/>
+ <ellipse cx="204" cy="258" rx="164" ry="32" fill="#f0b7a6"/><ellipse cx="204" cy="258" rx="140" ry="24" fill="#f7d2c4"/><ellipse cx="206" cy="229" rx="116" ry="8" fill="#35152b" opacity=".25"/>${F[r.kind]||F.other}${J.map(j=>`<g class="junk">${j}</g>`).join('')}`}
+ const gone=n?Math.floor(J.length*d/n):0;
+ $('art').querySelectorAll('.junk').forEach((g,i)=>g.classList.toggle('gone',i<gone));
+}
+const I={edit:'<svg viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>',del:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const icon=(k,label,fn)=>{const b=el('button',{type:'button',className:'icon',innerHTML:I[k],onclick:fn});b.setAttribute('aria-label',label);return b};
+function draw(){
+ const r=cur();$('title').textContent=r.name;status();
+ $('rooms').replaceChildren(...S.rooms.map(x=>{const b=el('button',{textContent:x.name,onclick(){S.cur=x.id;editing=null;save();draw()}});b.setAttribute('aria-pressed',x===r);return b}),el('button',{textContent:'+ Add room',onclick(){$('roomName').value='';$('dlg').showModal()}}));
+ $('tasks').replaceChildren(...r.tasks.map(t=>{
+  if(editing===t.id){const i=el('input',{id:'editTask',value:t.text,maxLength:120});i.setAttribute('aria-label','Edit job');
+   i.onkeydown=e=>{if(e.key==='Escape'){editing=null;draw()}};
+   return el('li',{},el('form',{className:'row',onsubmit(e){e.preventDefault();if(i.value.trim())t.text=i.value.trim();editing=null;save();draw()}},i,el('button',{className:'main',textContent:'Save'})))}
+  const li=el('li',{className:t.done?'done':''}),c=el('input',{type:'checkbox',id:'t-'+t.id,checked:t.done,onchange(){t.done=c.checked;li.className=t.done?'done':'';save();status()}});
+  li.append(el('label',{},c,el('span',{textContent:t.text})),icon('edit','Edit '+t.text,()=>{editing=t.id;draw();$('editTask').focus()}),icon('del','Delete '+t.text,()=>change('Job deleted',()=>r.tasks=r.tasks.filter(x=>x!==t))));
+  return li}));
+ $('delRoom').hidden=S.rooms.length<2;
+}
+function status(){const T=cur().tasks,d=T.filter(t=>t.done).length;$('status').textContent=!T.length?'No jobs yet. Add your first one below.':d===T.length?`All ${d} jobs done. The room is tidy!`:`${d} of ${T.length} jobs done`;$('reset').disabled=!d;$('reset').style.opacity=d?1:.45;art()}
+function change(msg,fn){before=JSON.stringify(S);fn();save();draw();$('msg').textContent=msg;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,7000)}
+$('undo').onclick=()=>{const dr=S.draft;S=JSON.parse(before);S.draft=dr;$('toast').hidden=true;save();draw()};
+$('add').onsubmit=e=>{e.preventDefault();const v=$('newTask').value.trim();if(!v)return;cur().tasks.push({id:id(),text:v,done:false});$('newTask').value=S.draft='';$('toast').hidden=true;save();draw()};
+$('newTask').value=S.draft||'';$('newTask').oninput=e=>{S.draft=e.target.value;save()};
+$('reset').onclick=()=>change('All jobs unticked',()=>cur().tasks.forEach(t=>t.done=false));
+$('delRoom').onclick=()=>change('Room deleted',()=>{const r=cur();S.rooms=S.rooms.filter(x=>x!==r);S.cur=S.rooms[0].id});
+$('roomKind').innerHTML=Object.entries(P).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+$('cancel').onclick=()=>$('dlg').close();
+$('roomForm').onsubmit=e=>{e.preventDefault();const n=$('roomName').value.trim();if(!n)return;const r=room($('roomKind').value,n);S.rooms.push(r);S.cur=r.id;$('toast').hidden=true;$('dlg').close();save();draw()};
+// A tick made after a deletion must not be lost by Undo
+$('tasks').addEventListener('change',()=>{$('toast').hidden=true});
+save();draw();
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script></body></html>

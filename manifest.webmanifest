@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Room tidy checklist",
+  "short_name": "Room tidy",
+  "description": "Tick off jobs and watch the clutter disappear.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffd257",
+  "theme_color": "#f7c238",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
