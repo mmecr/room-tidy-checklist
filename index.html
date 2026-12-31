@@ -84,7 +84,7 @@ const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const room=(k,n)=>({id:id(),kind:k,name:n||P[k][0],tasks:P[k][1].map(t=>({id:id(),text:t,done:false}))});
 let S,editing=null,before=null,timer;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch{}
-if(!S||!Array.isArray(S.rooms)||!S.rooms.length){const r=['bedroom','living','kitchen','bathroom'].map(k=>room(k));S={v:4,rooms:r,cur:r[0].id,draft:''}}
+if(!S||!Array.isArray(S.rooms)||!S.rooms.length){const r=['bedroom','living','kitchen','bathroom'].map(k=>room(k));S={v:5,rooms:r,cur:r[0].id,draft:''}}
 // Version 2 gave the bedroom a new list. Keep ticks, and any jobs people added or reworded themselves.
 if(!S.v){
  const OLD={'Open the curtains and a window':0,'Make the bed':1,'Put dirty clothes in the laundry basket':2,'Fold or hang up clean clothes':2,'Put rubbish in a bag':3,'Put away anything left on the floor':4,'Take cups and plates to the kitchen':7,'Dust the surfaces':8,'Vacuum the floor':9,'Clear the bedside table':-1};
@@ -98,6 +98,8 @@ if(!S.v){
 if(S.v===2){for(const r of S.rooms)for(const t of r.tasks)if(t.text==='Open the curtains')t.text='Open the blinds';S.v=3}
 // Version 4 made the bed colour the duvet cover's. The sheets are always off-white.
 if(S.v===3){for(const r of S.rooms)if(r.colours&&r.colours.bed){r.colours.duvet=r.colours.bed;delete r.colours.bed}S.v=4}
+// Version 5 made the window an item, so rooms with their own set of items need one.
+if(S.v===4){for(const r of S.rooms)if(r.items)r.items.unshift({id:id(),k:'window',x:r.kind==='bathroom'?124:0,y:r.kind==='bathroom'?-12:0});S.v=5}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{$('note').textContent='This browser is blocking storage, so your lists will be lost when you close the page.'}};
 const cur=()=>S.rooms.find(r=>r.id===S.cur)||S.rooms[0];
 
@@ -116,14 +118,11 @@ const web=(x,y)=>line(`M${x} ${y}l-34 4M${x} ${y}l-26 22M${x} ${y}l-5 32M${x-13}
 const bin=(x,y)=>path(`M${x} ${y}h28l-4 34h-20z`,G)+box(x-2,y-3,32,6,'#6f7c88',3)+line(`M${x+9} ${y+9}l1 18M${x+19} ${y+9}l-1 18`,'#6f7c88',2);
 // A blackout roller blind: plain fabric of the given length, on a roll at the top of the window.
 const blind=(len,roll)=>box(-4,0,72,len,'var(--curtain)',1)+box(-4,len-6,72,6,'var(--curtain2)',2)+line(`M32 ${len}v7`,C,2)+dot(32,len+9,3,C)+box(-7,-roll/2-1,78,roll,'var(--curtain2)',roll/2)+box(-3,-roll/2+1,70,roll*.3,'var(--curtain)',2)+box(-10,-roll/2-2,5,roll+2,C,2)+box(69,-roll/2-2,5,roll+2,C,2);
-const windowAt=(x,y)=>({b:at(x,y,box(0,0,64,88,C)+box(6,6,52,76,'var(--sky)',1)+dot(45,30,7,'#fff3b8')+line('M32 6v76M6 44h52',C,4)),
- m:at(x,y,blind(92,9)),
- t:at(x,y,blind(17,14))});
 const teddy=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})">${dot(-9,-26,5,'#a8673a')+dot(9,-26,5,'#a8673a')+dot(-11,11,7,'#a8673a')+dot(11,11,7,'#a8673a')+dot(0,2,13,'#a8673a',14)+dot(0,4,7,'#e0b184',8)+dot(0,-18,12,'#a8673a')+dot(0,-14,5,'#e0b184',4)+dot(-4,-20,1.6,'#35152b')+dot(4,-20,1.6,'#35152b')+dot(0,-16,1.8,'#35152b')}</g>`;
 // Each job is drawn as m: the mess until it is ticked, t: how it looks once tidy.
 // Some belong to an item (h). Their hm and ht are drawn on that item and move with it.
 const COMMON={
-window:windowAt(34,40),
+window:{h:'window',hm:at(34,40,blind(92,9)),ht:at(34,40,blind(17,14))},
 rubbish:{h:'bin',m:paper(124,266)+paper(146,280)+at(104,284,path('M-10-5l4 2h12l4-2v12l-4-2H-6l-4 2z',O),-15),ht:paper(91,198)+paper(103,196)+bin(82,200)},
 bin:{h:'bin',hm:paper(88,196)+paper(103,194)+paper(96,185)+bin(82,200),m:paper(76,240)+at(108,244,path('M-10-5l4 2h12l4-2v12l-4-2H-6l-4 2z',O),20),ht:star(110,194)},
 clothes:{m:path('M172 246l18-9 8 6h12l8-6 18 9-7 14-8-3v23h-34v-23l-8 3z',B)+path('M187 270h34v10h-34z','#2d7fa6')+sock(232,238,12)+sock(158,262,-20),h:'basket',ht:path('M328 215q6-13 16-9 12-8 22 9z',B)},
@@ -146,6 +145,7 @@ const madeBed=box(122,163,46,26,'#e6dccf',11)+box(127,168,46,23,'#fff',10)
 const cushions=box(130,144,38,34,O,8)+box(236,144,38,34,Y,8)+box(176,164,50,26,R)+line('M176 172h50M176 182h50',R2,3);
 const leaf=(x,y,a,l=17)=>at(x,y,dot(0,-l,7,'#4f9a54',l)+line(`M0 0v${-l*1.6}`,'#3b7a41',1.5),a);
 const ITEMS={
+window:{n:'Window',idle:at(34,40,blind(17,14)),d:at(34,40,box(0,0,64,88,C)+box(6,6,52,76,'var(--sky)',1)+dot(45,30,7,'#fff3b8')+line('M32 6v76M6 44h52',C,4))},
 rug:{n:'Rug',y:0,d:dot(204,262,172,'var(--rug2)',34)+dot(204,262,148,'var(--rug)',26)},
 bed:{n:'Bed',y:232,idle:madeBed,d:shade(206,231,112)+box(106,130,14,102,W,5)+box(294,176,12,56,W,4)+box(116,207,182,13,W2,2)+box(118,186,178,24,'var(--bed)',6)+box(118,202,178,8,'var(--bed2)',3)},
 sofa:{n:'Sofa',y:230,idle:cushions,d:shade(206,229,116)+box(108,134,190,60,'#2d7fa6',18)+box(120,172,166,34,B,8)+box(96,156,30,64,'#2d7fa6',13)+box(280,156,30,64,B2,13)+box(122,204,162,14,B2)+box(110,218,10,12,W2,2)+box(286,218,10,12,W2,2)},
@@ -174,7 +174,7 @@ clock:{n:'Clock',d:dot(0,0,19,'#35152b')+dot(0,0,15,'#fff')+line('M0-9v9l6 4','#
 bunting:{n:'Bunting',d:line('M0 0q60 26 120 0','#fff',2)+[[6,3,R],[26,9,Y],[48,12,B],[70,12,O],[92,8,'#7f55b8'],[110,3,'#7cc36a']].map(([x,y,c])=>path(`M${x-8} ${y}h16l-8 17z`,c)).join('')},
 lights:{n:'Fairy lights',d:line('M0 0q30 20 60 2t60 0','#35152b',1.5)+[[6,5],[20,11],[36,13],[52,8],[68,-1],[84,-7],[102,-6],[116,-1]].map(([x,y])=>dot(x,y+4,7,'#fff3b8')+dot(x,y+4,4,Y)).join('')}};
 // What each room starts with. Extra numbers move an item from where it is drawn.
-const START={bedroom:['rug','shelf','bed','lamp','toybox','bin','basket'],living:['rug','picture','sofa','tv','bin','coffee'],kitchen:['rug',['bin',-34,-2]],bathroom:['rug',['bin',-80,4]],other:['rug','shelf','drawers','lamp']};
+const START={bedroom:['window','rug','shelf','bed','lamp','toybox','bin','basket'],living:['window','rug','picture','sofa','tv','bin','coffee'],kitchen:['window','rug',['bin',-34,-2]],bathroom:[['window',124,-12],'rug',['bin',-80,4]],other:['window','rug','shelf','drawers','lamp']};
 const itemsOf=r=>(r.items||(START[r.kind]||START.other).map(s=>{const [k,x=0,y=0]=[].concat(s);return{id:k,k,x,y}})).filter(i=>ITEMS[i.k]);
 const SCENE={
 bedroom:{b:'',art:{bed:{h:'bed',
@@ -198,7 +198,6 @@ kitchen:{b:shade(206,229,116)+box(166,84,142,7,W,2)+box(326,84,68,146,G2,8)+line
  sink:{m:path('M234 152h50q-2 12-8 8-4 14-9 2-6 12-12 0-6 8-10 0-9 6-11-10z',MUD)+dot(260,126,6,MUD,3),t:star(276,164)},
  floor:{m:COMMON.floor.m+path('M150 262q14-10 34 0t30 2q8 12-20 14t-44-16z',B,'opacity=".7"')+[[100,274],[122,264],[240,278],[262,268]].map(([x,y])=>at(x,y,dot(0,0,8,MUD,4)+dot(11,-1,3,MUD,3),-20)).join(''),t:COMMON.floor.t}}},
 bathroom:{b:shade(206,229,116)+line('M262 62h54',G,5)+box(100,156,210,56,'#fff',26)+box(92,152,226,12,'#e3e9ee',6)+box(120,192,170,20,G2,10)+box(122,210,14,18,G)+box(274,210,14,18,G)+box(290,112,8,40,G)+box(268,110,30,8,G)+box(34,40,58,84,G,10)+box(39,45,48,74,'var(--sky)',7)+box(54,164,18,66,'#e3e9ee')+path('M28 150h70q0 24-24 24H52q-24 0-24-24z','#fff')+box(60,134,6,17,G,2)+box(60,133,16,5,G,2)+box(338,122,48,44,'#fff',6)+box(334,118,56,8,'#e3e9ee',3)+path('M326 172h64q0 26-20 32v28h-26v-28q-18-6-18-32z','#fff')+box(322,164,72,10,'#e3e9ee',5),art:{
- window:windowAt(158,28),
  clothes:{h:'basket',m:COMMON.clothes.m.replace(sock(158,262,-20),''),ht:COMMON.clothes.ht},
  bottles:COMMON.bottles,
  toiletries:{m:at(146,284,box(0,-5,30,10,'#fff',3)+box(30,-4,6,8,R,1),-8)+at(112,262,box(0,0,14,22,Y,4)+box(4,-6,6,6,R,1),-60)+at(112,276,box(0,0,34,4,B,2)+box(24,-5,10,6,'#fff',1),10),t:box(112,130,13,22,Y)+box(115,124,7,6,R,1)+box(129,126,12,26,O)+box(132,120,6,6,C,1)+box(145,134,14,18,B)},
@@ -226,7 +225,7 @@ function plan(r){
 const PARTS=[['wall','Walls'],['duvet','Duvet cover'],['curtain','Blinds'],['floor','Carpet'],['rug','Rug']];
 const PAINT=[['Red','#e4472b'],['Orange','#ff9a4d'],['Yellow','#ffd257'],['Green','#7cc36a'],['Mint','#a9e3d0'],['Sky blue','#8fd0f0'],['Blue','#3f74c4'],['Lilac','#c3a6ee'],['Purple','#7f55b8'],['Pink','#f9a8c9'],['Hot pink','#e2508f'],['White','#fdf8f0'],['Grey','#a9b2bb'],['Brown','#8a5a3c']];
 const colour=(r,k)=>r.colours&&/^#[0-9a-f]{6}$/i.test(r.colours[k])?r.colours[k]:'';
-const parts=r=>{const has=itemsOf(r).map(i=>i.k);return PARTS.filter(([k])=>k==='duvet'?has.includes('bed'):k==='rug'?has.includes('rug'):k==='curtain'?r.kind!=='bathroom'||plan(r).some(x=>x.k==='window'):true)};
+const parts=r=>{const has=itemsOf(r).map(i=>i.k);return PARTS.filter(([k])=>k==='duvet'?has.includes('bed'):k==='rug'?has.includes('rug'):k==='curtain'?has.includes('window'):true)};
 function paint(){
  const r=cur(),s=document.querySelector('.scene').style;
  for(const [k] of PARTS){const c=colour(r,k);for(const [v,x] of [['--'+k,c],['--'+k+'2',c&&`color-mix(in srgb,${c} ${76}%,#35152b)`]])c?s.setProperty(v,x):s.removeProperty(v)}
@@ -253,13 +252,12 @@ function art(){
  if(drawn!==key){drawn=key;
   const tidy=(x,s)=>s?`<g class="tidy" data-k="${x.k}">${s}</g>`:'',junk=(x,s)=>s?`<g class="junk" data-k="${x.k}">${s}</g>`:'',host=new Set();
   const draw1=i=>{const first=!host.has(i.k);host.add(i.k);const mine=first?p.filter(x=>x.a.h===i.k):[];
-   return `<g class="item" data-i="${i.id}" transform="translate(${+i.x||0} ${+i.y||0})">${ITEMS[i.k].d}${mine.some(x=>x.k==='bed'||x.k==='cushions')?'':ITEMS[i.k].idle||''}${mine.map(x=>tidy(x,x.a.ht)).join('')}${mine.map(x=>junk(x,x.a.hm)).join('')}</g>`};
+   return `<g class="item" data-i="${i.id}" transform="translate(${+i.x||0} ${+i.y||0})">${ITEMS[i.k].d}${mine.some(x=>x.k==='bed'||x.k==='cushions'||x.k==='window')?'':ITEMS[i.k].idle||''}${mine.map(x=>tidy(x,x.a.ht)).join('')}${mine.map(x=>junk(x,x.a.hm)).join('')}</g>`};
   const S1=L.map((i,n)=>[i,n]).sort((a,b)=>layer(a[0])-layer(b[0])||a[1]-b[1]).map(a=>a[0]),back=S1.filter(i=>layer(i)<0),front=S1.filter(i=>layer(i)>=0);
   $('art').innerHTML='<rect x="-600" y="-600" width="1600" height="810" fill="var(--wall)"/><rect x="-600" y="208" width="1600" height="1500" fill="var(--floor)"/><rect x="-600" y="202" width="1600" height="9" fill="#fff6ea"/>'
-  +(p.some(x=>x.k==='window')?p.find(x=>x.k==='window').a.b:r.kind==='bathroom'?'':COMMON.window.b+COMMON.window.t)+p.filter(x=>x.k==='window').map(x=>tidy(x,x.a.t)+junk(x,x.a.m)).join('')
-  +back.map(draw1).join('')+(SCENE[r.kind]||SCENE.other).b+p.filter(x=>x.k!=='window').map(x=>tidy(x,x.a.t)).join('')
+  +back.map(draw1).join('')+(SCENE[r.kind]||SCENE.other).b+p.map(x=>tidy(x,x.a.t)).join('')
   +front.map(draw1).join('')
-  +[...p].filter(x=>x.k!=='window').sort((a,b)=>(b.k==='floor')-(a.k==='floor')).map(x=>junk(x,x.a.m)).join('')+'<rect id="ring" rx="6" fill="none"/>'}
+  +[...p].sort((a,b)=>(b.k==='floor')-(a.k==='floor')).map(x=>junk(x,x.a.m)).join('')+'<rect id="ring" rx="6" fill="none"/>'}
  for(const x of p)$('art').querySelectorAll(`[data-k="${x.k}"]`).forEach(g=>g.classList.toggle('gone',g.classList.contains('junk')===x.done));
  $('art').classList.toggle('edit',edit);ring();
 }
