@@ -17,8 +17,8 @@ input,select{font-family:inherit;background:var(--field);border:2px solid var(--
 button{font-weight:500;background:none;border:0;border-radius:12px;padding:8px 14px;cursor:pointer}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .main{background:var(--red);color:var(--onred)}
-.scene{background:var(--wall)}
-.scene svg{display:block;width:100%;height:clamp(220px,38vh,330px)}
+.scene{background:var(--wall);position:sticky;top:0;z-index:1}html{scroll-padding-top:min(38vh,320px)}
+.scene svg{display:block;width:100%;height:clamp(180px,36vh,310px)}
 .list{padding:18px 16px 90px;max-width:640px;margin:auto}
 h1{font-weight:600;font-size:clamp(32px,8vw,44px);line-height:1.05;margin:0}
 #status{margin:6px 0 14px;color:var(--soft)}
@@ -40,9 +40,9 @@ form.row{display:flex;gap:8px;margin:16px 0}li form.row{flex:1;margin:4px 0}form
 #toast button{text-decoration:underline}[hidden]{display:none!important}
 dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);padding:22px;width:min(92vw,400px)}dialog::backdrop{background:#0008}
 dialog h2{margin:0 0 12px;font-size:26px}dialog label{display:block;margin-bottom:14px}dialog .foot{justify-content:flex-end}
-.junk{transition:opacity .35s,transform .35s;transform-box:fill-box;transform-origin:center}.junk.gone{opacity:0;transform:translateY(-24px) scale(.4)}
-@media(min-width:820px){body>main{display:grid;grid-template-columns:1.1fr 1fr;min-height:100vh}.scene svg{position:sticky;top:0;height:100vh}.list{width:100%;padding:44px 36px 90px}}
-@media(prefers-reduced-motion:reduce){.junk{transition:none}}
+.junk,.tidy{transition:opacity .4s,transform .4s;transform-box:fill-box;transform-origin:center}.junk.gone{opacity:0;transform:translateY(-18px) scale(.5)}.tidy.gone{opacity:0}
+@media(min-width:820px){body>main{display:grid;grid-template-columns:1.1fr 1fr;min-height:100vh}.scene{position:static}html{scroll-padding-top:0}.scene svg{position:sticky;top:0;height:100vh}.list{width:100%;padding:44px 36px 90px}}
+@media(prefers-reduced-motion:reduce){.junk,.tidy{transition:none}}
 </style></head><body>
 <main>
 <div class="scene"><svg id="art" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A room that gets tidier as you tick off jobs"></svg></div>
@@ -60,7 +60,7 @@ dialog h2{margin:0 0 12px;font-size:26px}dialog label{display:block;margin-botto
 {
 const $=i=>document.getElementById(i),KEY='room-tidy-v1';
 const P={
-bedroom:['Bedroom',['Open the curtains and a window','Put rubbish in a bag','Take cups and plates to the kitchen','Put dirty clothes in the laundry basket','Fold or hang up clean clothes','Make the bed','Clear the bedside table','Put away anything left on the floor','Dust the surfaces','Vacuum the floor']],
+bedroom:['Bedroom',['Open the curtains','Make the bed','Pick up clothes','Put rubbish in the bin','Pick up toys','Put pens and pencils away','Put books back on the shelf','Take cups and plates to the kitchen','Dust the shelf','Vacuum the floor']],
 living:['Living room',['Put rubbish in a bag','Take cups and plates to the kitchen','Put away things that belong in other rooms','Stack books and magazines','Tidy remotes, chargers and cables','Straighten cushions and fold blankets','Wipe the coffee table','Dust the shelves and TV stand','Vacuum the sofa and floor']],
 kitchen:['Kitchen',['Put away clean dishes','Wash up or load the dishwasher','Throw out old food from the fridge','Clear the worktops','Wipe the worktops','Wipe the hob','Clean the sink','Empty the bin and recycling','Sweep and mop the floor']],
 bathroom:['Bathroom',['Pick up towels and clothes','Throw away empty bottles','Put toiletries back in their place','Wipe the mirror','Clean the sink and taps','Clean the bath or shower','Clean the toilet','Hang up fresh towels','Empty the bin','Mop the floor']],
@@ -69,37 +69,114 @@ const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const room=(k,n)=>({id:id(),kind:k,name:n||P[k][0],tasks:P[k][1].map(t=>({id:id(),text:t,done:false}))});
 let S,editing=null,before=null,timer;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch{}
-if(!S||!Array.isArray(S.rooms)||!S.rooms.length){const r=['bedroom','living','kitchen','bathroom'].map(k=>room(k));S={rooms:r,cur:r[0].id,draft:''}}
+if(!S||!Array.isArray(S.rooms)||!S.rooms.length){const r=['bedroom','living','kitchen','bathroom'].map(k=>room(k));S={v:2,rooms:r,cur:r[0].id,draft:''}}
+// Version 2 gave the bedroom a new list. Keep ticks, and any jobs people added or reworded themselves.
+if(S.v!==2){
+ const OLD={'Open the curtains and a window':0,'Make the bed':1,'Put dirty clothes in the laundry basket':2,'Fold or hang up clean clothes':2,'Put rubbish in a bag':3,'Put away anything left on the floor':4,'Take cups and plates to the kitchen':7,'Dust the surfaces':8,'Vacuum the floor':9,'Clear the bedside table':-1};
+ for(const r of S.rooms)if(r.kind==='bedroom'&&r.tasks.some(t=>t.text in OLD)){
+  const list=P.bedroom[1].map((text,i)=>{const was=r.tasks.filter(t=>OLD[t.text]===i);return{id:id(),text,done:was.length>0&&was.every(t=>t.done),gone:!was.length&&[0,7,8,9].includes(i)}}).filter(t=>!t.gone).map(({id,text,done})=>({id,text,done}));
+  const have=new Set(list.map(t=>t.text));r.tasks=[...list,...r.tasks.filter(t=>!(t.text in OLD)&&!have.has(t.text))];
+ }
+ S.v=2;
+}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{$('note').textContent='This browser is blocking storage, so your lists will be lost when you close the page.'}};
 const cur=()=>S.rooms.find(r=>r.id===S.cur)||S.rooms[0];
 
 const box=(x,y,w,h,f,r=4)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
-const F={
-bedroom:box(112,128,14,102,'#7a3d22')+box(120,140,176,40,'#fff6ea',14)+box(130,146,58,26,'#fff',12)+box(120,168,176,46,'#e4472b',10)+box(120,196,176,18,'#b52f18',6)+box(290,156,12,74,'#7a3d22')+box(120,214,176,8,'#5c2b17'),
-living:box(108,134,190,60,'#2d7fa6',18)+box(120,172,166,34,'#3f9ac4',8)+box(96,156,30,64,'#2d7fa6',13)+box(280,156,30,64,'#1f6485',13)+box(122,204,162,14,'#1f6485')+box(132,146,38,34,'#ff8f6b',8)+box(110,218,10,12,'#5c2b17',2)+box(286,218,10,12,'#5c2b17',2),
-kitchen:box(92,150,222,80,'#fff6ea')+box(86,142,234,12,'#7a3d22')+[98,170,242].map(x=>box(x,162,66,62,'#f0dcc6')+box(x+26,168,14,4,'#7a3d22',2)).join('')+box(256,100,12,42,'#8d9aa6')+box(236,100,32,8,'#8d9aa6')+box(112,122,46,20,'#e4472b',6)+box(106,120,58,5,'#b52f18',2),
-bathroom:box(100,156,210,56,'#fff',26)+box(92,152,226,12,'#e3e9ee',6)+box(120,192,170,20,'#d3dce3',10)+box(122,210,14,18,'#8d9aa6')+box(274,210,14,18,'#8d9aa6')+box(290,112,8,40,'#8d9aa6')+box(268,110,30,8,'#8d9aa6'),
-other:box(112,112,184,118,'#7a3d22')+[120,158,196].map(y=>box(120,y,168,30,'#56260f',2)).join('')+['#e4472b','#fff6ea','#3f9ac4','#ffd257'].map((c,i)=>box(126+i*13,162,11,26,c,1)).join('')+box(226,128,26,22,'#3f9ac4')};
-const J=[
-'<path d="M172 246l18-9 8 6h12l8-6 18 9-7 14-8-3v23h-34v-23l-8 3z" fill="#3f9ac4"/><path d="M187 270h34v10h-34z" fill="#2d7fa6"/>',
-box(58,262,46,9,'#e4472b',2)+box(62,253,40,9,'#fff6ea',2)+box(55,244,44,9,'#3f9ac4',2),
-'<path d="M262 256h24l-3 24h-18z" fill="#fff"/><path d="M286 261q10 0 8 8t-10 5" fill="none" stroke="#fff" stroke-width="4"/><path d="M264 260h20" stroke="#7a3d22" stroke-width="5"/>',
-'<path d="M128 262l10-8 11 4 6 10-7 10-13 1-8-7z" fill="#fff6ea"/><path d="M134 262l9 5 7-3M137 273l6-6" stroke="#c9b49c" stroke-width="2" fill="none"/>',
-'<path d="M314 238h15v18l16 9q5 11-6 11h-17q-8 0-8-8z" fill="#ffd257"/><path d="M314 243h15" stroke="#e4472b" stroke-width="4"/>',
-'<circle cx="244" cy="243" r="12" fill="#ff8f6b"/><path d="M233 239q11 7 22 1" stroke="#fff" stroke-width="3" fill="none"/>',
-'<path d="M80 226l34-5 6 13-34 6z" fill="#fff"/><path d="M88 229l20-3M90 234l20-3" stroke="#8d9aa6" stroke-width="2"/>',
-'<path d="M326 216h36l5 14-9 10h-28l-9-10z" fill="#f0dcc6"/><path d="M326 216l18 9 18-9" fill="#c9a987"/>'];
+const path=(d,f,s='')=>`<path d="${d}" fill="${f}" ${s}/>`,line=(d,c,w=3)=>path(d,'none',`stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`);
+const dot=(x,y,r,f,ry=r)=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${ry}" fill="${f}"/>`;
+const at=(x,y,s,a=0)=>`<g transform="translate(${x} ${y}) rotate(${a})">${s}</g>`;
+const star=(x,y,r=8)=>path(`M${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}`,'#fff');
+const W='#7a3d22',W2='#5c2b17',C='#fff6ea',R='#e4472b',R2='#b52f18',B='#3f9ac4',B2='#1f6485',Y='#ffd257',O='#ff8f6b',G='#8d9aa6',G2='#d3dce3',MUD='#8a6a3f',SLIME='#8fae3c';
+const paper=(x,y)=>at(x,y,path('M-10 0l8-9 10 3 5 9-6 9-11 1-7-6z',C)+line('M-4-2l7 5 6-3M-1 8l5-5','#c9b49c',2));
+const sock=(x,y,a)=>at(x,y,path('M0 0h12v14l13 8q4 9-5 9H6q-6 0-6-7z',Y)+line('M1 5h10',R,4),a);
+const cup=(x,y,c)=>path(`M${x} ${y}h22l-3 21h-16z`,c)+line(`M${x+22} ${y+5}q9 0 7 7t-9 4`,c,4)+line(`M${x+3} ${y+4}h16`,W,4);
+const pen=(x,y,a,c)=>at(x,y,box(0,-2.5,22,5,c,1)+path('M22-2.5l7 2.5-7 2.5z',C)+box(-3,-2.5,4,5,'#35152b',1),a);
+const plate=(x,y,c=C)=>box(x-15,y,30,5,c,2);
+const web=(x,y)=>line(`M${x} ${y}l-34 4M${x} ${y}l-26 22M${x} ${y}l-5 32M${x-13} ${y+2}q4 6 3 7t7 4M${x-24} ${y+3}q7 9 6 12t14 8`,'#fff',1.6);
+const bin=(x,y)=>path(`M${x} ${y}h28l-4 34h-20z`,G)+box(x-2,y-3,32,6,'#6f7c88',3)+line(`M${x+9} ${y+9}l1 18M${x+19} ${y+9}l-1 18`,'#6f7c88',2);
+const windowAt=(x,y)=>({b:at(x,y,box(0,0,64,88,C)+box(6,6,52,76,'var(--sky)',1)+dot(45,22,7,'#fff3b8')+line('M32 6v76M6 44h52',C,4)+line('M-8-5h80',W,5)),
+ m:at(x,y,path('M-6-4h38v98h-38z',B)+path('M32-4h38v98H32z',B)+line('M4 2v88M15 2v88M25 2v88M40 2v88M50 2v88M61 2v88',B2,2)),
+ t:at(x,y,path('M-6-4h18q0 50-10 98h-8z',B)+path('M70-4H52q0 50 10 98h8z',B))});
+const teddy=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})">${dot(-9,-26,5,'#a8673a')+dot(9,-26,5,'#a8673a')+dot(-11,11,7,'#a8673a')+dot(11,11,7,'#a8673a')+dot(0,2,13,'#a8673a',14)+dot(0,4,7,'#e0b184',8)+dot(0,-18,12,'#a8673a')+dot(0,-14,5,'#e0b184',4)+dot(-4,-20,1.6,'#35152b')+dot(4,-20,1.6,'#35152b')+dot(0,-16,1.8,'#35152b')}</g>`;
+// Each job is drawn as b: always there, m: the mess until it is ticked, t: how it looks once tidy.
+const COMMON={
+window:windowAt(34,40),
+rubbish:{b:bin(82,200),m:paper(124,266)+paper(146,280)+at(104,284,path('M-10-5l4 2h12l4-2v12l-4-2H-6l-4 2z',O),-15),t:paper(91,198)+paper(103,196)+bin(82,200)},
+bin:{b:bin(82,200),m:paper(88,196)+paper(103,194)+paper(96,185)+bin(82,200)+paper(76,240)+at(108,244,path('M-10-5l4 2h12l4-2v12l-4-2H-6l-4 2z',O),20),t:star(110,194)},
+clothes:{b:'',m:path('M172 246l18-9 8 6h12l8-6 18 9-7 14-8-3v23h-34v-23l-8 3z',B)+path('M187 270h34v10h-34z','#2d7fa6')+sock(232,238,12)+sock(158,262,-20),t:path('M326 214h42l-5 36h-32z','#c9a987')+path('M328 214q6-12 16-8 12-8 22 8z',B)+line('M330 226h34M331 238h31','#a98660',2)},
+toys:{b:path('M16 190h64v40H16z',O)+box(12,184,72,9,R)+star(48,211,9),m:teddy(44,262)+box(68,262,15,15,B,2)+box(78,276,15,15,Y,2)+box(63,277,15,15,R,2)+at(16,284,path('M0 0q2-9 10-9h8q8 0 10 9z',B)+dot(7,2,4,'#35152b')+dot(21,2,4,'#35152b')),t:teddy(34,182,.8)+box(52,172,13,13,B,2)+box(64,174,12,12,Y,2)+path('M16 190h64v40H16z',O)+box(12,184,72,9,R)+star(48,211,9)},
+pens:{b:'',m:pen(238,276,-25,R)+pen(252,284,12,B2)+pen(232,290,4,Y)+pen(262,268,40,O),t:at(268,56,line('M4 8l-3-17',R,4)+line('M9 8V-13',B2,4)+line('M14 8l4-16',Y,4)+box(0,4,18,20,C,2))},
+books:{b:'',m:path('M276 246q12-7 20 0 8-7 20 0v20q-12-6-20 0-8-6-20 0z',C)+line('M296 246v20M282 251l8 1M302 252l8-1','#c9b49c',2)+at(284,276,box(0,0,40,9,R,2),8),t:[R,C,B,Y,O].map((c,i)=>box(176+i*12,i%2?52:48,11,i%2?28:32,c,1)).join('')},
+cups:{b:'',m:cup(330,262,'#fff')+dot(354,290,20,'#fff',5)+dot(354,289,12,G2,3)+dot(350,288,3,MUD,1.5),t:''},
+floor:{b:'',m:[[120,246],[148,250],[164,288],[205,290],[226,250],[262,256],[318,284],[92,254],[186,240],[250,240],[290,242],[214,284]].map(([x,y],i)=>dot(x,y,i%3+2,MUD,i%2+1.5)).join('')+dot(140,292,9,G,4)+dot(306,240,8,G,4),t:star(120,250,7)+star(290,276,9)+star(204,288,6)},
+dust:{b:'',m:web(302,86)+dot(190,79,14,G2,3)+dot(245,79,17,G2,3),t:star(306,74)},
+cables:{b:'',m:line('M300 252q20-18 26 0t-16 10 20 10 24-16 10 14','#35152b',3)+at(330,276,box(0,0,30,11,'#35152b',4)+dot(6,5.5,2,R)+dot(14,5.5,2,C)+dot(21,5.5,2,C),-12),t:''},
+bottles:{b:'',m:at(262,262,box(0,0,32,13,B,5)+box(32,3,7,7,C,2),14)+at(238,284,box(0,0,28,12,O,5)+box(28,3,7,6,C,2),-10),t:''},
+stray:{b:'',m:dot(296,278,12,O)+line('M286 274q10 7 20 1','#fff',3)+sock(268,254,10)+at(318,256,box(0,0,30,24,'#c9a987',2)+line('M0 7h30M15 0v24','#a98660',2)),t:''}};
+const EXTRA=[at(150,276,box(0,0,30,20,'#c9a987',2)+line('M15 0v20','#a98660',3)),dot(262,284,11,O)+line('M253 280q9 7 18 1','#fff',3),sock(300,268,8),at(196,284,path('M-12-10h24l5 22h-34z',B)+line('M-6-10q6-12 12 0',B2,3))].map(m=>({b:'',m,t:''}));
+const shelf=box(166,80,142,8,W,2)+line('M184 88v9M290 88v9',W,5),picture=box(172,36,76,54,W,2)+box(178,42,64,42,C,1)+path('M178 84l20-26 14 16 10-10 20 20z',R);
+const lamp=line('M345 208v-92',W,6)+path('M326 80h38l13 38h-64z',O)+dot(345,209,20,W,5);
+const bedEnds=box(112,128,14,102,W)+box(120,140,176,58,C,14)+box(120,214,176,8,W2)+box(290,156,12,74,W);
+const sofa=box(108,134,190,60,'#2d7fa6',18)+box(120,172,166,34,B,8)+box(96,156,30,64,'#2d7fa6',13)+box(280,156,30,64,B2,13)+box(122,204,162,14,B2)+box(110,218,10,12,W2,2)+box(286,218,10,12,W2,2);
+const SCENE={
+bedroom:{b:shelf+lamp+bedEnds,art:{bed:{b:'',
+ m:at(150,166,box(-26,-13,56,26,'#fff',12),-24)+path('M152 178q14-22 34-10 16-20 40-6 26-16 44 6 24-4 20 24l6 34q-14 14-28 2-10 18-30 4-18 16-34-2-22 12-32-8-22-4-20-44z',R)+line('M176 180q16 14 8 32M222 172q-6 18 8 34M262 178q-14 12-6 26',R2,4),
+ t:box(130,146,58,26,'#fff',12)+box(120,168,176,46,R,10)+box(120,168,176,12,C,6)+box(120,198,176,16,R2,6)+teddy(212,160,.7)}}},
+living:{b:picture+box(322,176,72,44,W)+line('M358 178v40',W2,2)+box(318,128,80,46,'#35152b')+box(323,133,70,36,B2,2)+sofa+box(128,238,146,9,W,3)+box(138,246,9,28,W2,2)+box(255,246,9,28,W2,2),art:{
+ cushions:{b:'',m:at(116,232,box(0,0,36,32,O,8),-28)+at(196,148,box(0,0,36,34,Y,8),35)+path('M232 170q24-14 46 4l8 40q-14 10-22-2-10 14-20 0-12 6-14-8z',R)+line('M246 176q6 14 0 30M264 176q-2 14 4 28',R2,3),t:box(130,144,38,34,O,8)+box(236,144,38,34,Y,8)+box(176,164,50,26,R)+line('M176 172h50M176 182h50',R2,3)},
+ table:{b:'',m:dot(218,238,24,SLIME,4)+path('M206 238h12v14q-6 6-6 0t-6-3z',SLIME)+dot(168,238,8,MUD,2),t:star(238,234)},
+ dust:{b:'',m:web(396,130)+dot(340,175,13,G2,3)+dot(376,127,12,G2,3),t:star(384,140)},
+ cups:{b:'',m:cup(150,217,'#fff')+dot(192,237,16,'#fff',4)+dot(192,236,9,G2,2),t:''},
+ stray:{b:'',m:at(-98,-1,COMMON.stray.m),t:''},
+ cables:{b:'',m:at(18,-16,COMMON.cables.m),t:''},
+ books:{b:'',m:at(-4,8,COMMON.books.m),t:box(144,229,34,8,R,2)+box(147,222,30,7,C,2)+box(145,214,32,8,B,2)}}},
+kitchen:{b:box(166,84,142,7,W,2)+box(326,84,68,146,G2,8)+line('M328 132h64','#aab6c0',3)+line('M336 108v14M336 142v26','#6f7c88',5)+box(92,150,228,80,C)+box(86,142,238,12,W)+[164,292].map((x,i)=>box(x,162,i?24:62,62,'#f0dcc6')).join('')+box(188,168,14,4,W,2)+box(98,160,60,66,'#35152b')+box(106,176,44,36,'#6b4a5f')+[110,122,134,146].map(x=>dot(x,168,3,G)).join('')+box(102,138,52,5,'#35152b',2)+box(256,104,9,40,G)+box(238,104,27,7,G)+box(232,146,54,34,'#fff',5)+box(240,184,42,40,'#f0dcc6'),art:{
+ dishes:{b:'',m:box(174,136,46,6,G,2)+[182,192,202,212].map(x=>dot(x,122,4,'#fff',15)).join(''),t:[78,73,68].map(y=>plate(198,y,'#fff')).join('')+cup(226,62,'#fff')},
+ washup:{b:'',m:[138,132,126,120].map((y,i)=>plate(248+(i%2?4:-3),y,i%2?'#fff':B)).join('')+dot(256,136,4,MUD,2)+dot(244,124,4,SLIME,2)+cup(276,121,O),t:''},
+ fridge:{b:'',m:path('M326 214h30q2 12-6 12 0 14-8 12t-6-10q-8 6-10-2z',SLIME)+line('M352 78q-8-8 0-16t0-16M370 78q-8-8 0-16t0-16',SLIME,4)+dot(364,152,8,SLIME)+dot(374,162,5,SLIME),t:star(376,104)+box(354,146,20,20,Y,2)},
+ worktop:{b:'',m:box(288,104,24,38,R,2)+box(292,112,16,12,Y,2)+path('M314 142v-20l5-8 5 8v20z','#fff')+box(160,128,14,14,O,3)+box(162,123,10,5,W,1),t:''},
+ spill:{b:'',m:path('M186 140h44q2 6-5 6v16q-5 8-9 0v-10q-5-4-8 0v20q-5 8-9 0v-24q-14 0-13-8z',SLIME),t:star(210,148,7)},
+ hob:{b:'',m:path('M110 138h34v-24h-34z',R)+box(105,110,44,6,R2,2)+path('M108 114h40v8q-4 7-7 0-4 16-9 2-3 34-9 34t-5-36q-6 8-10 0z',Y),t:path('M112 138q0-28 17-28t17 28z',B)+line('M116 114q13-20 26 0',B2,4)+star(150,180,7)},
+ sink:{b:'',m:path('M234 152h50q-2 12-8 8-4 14-9 2-6 12-12 0-6 8-10 0-9 6-11-10z',MUD)+dot(260,126,6,MUD,3),t:star(276,164)},
+ bin:{b:bin(48,198),m:paper(54,194)+paper(69,192)+paper(62,183)+bin(48,198)+paper(40,242)+at(80,246,path('M-10-5l4 2h12l4-2v12l-4-2H-6l-4 2z',O),20),t:star(78,192)},
+ floor:{b:'',m:COMMON.floor.m+path('M150 262q14-10 34 0t30 2q8 12-20 14t-44-16z',B,'opacity=".7"')+[[100,274],[122,264],[240,278],[262,268]].map(([x,y])=>at(x,y,dot(0,0,8,MUD,4)+dot(11,-1,3,MUD,3),-20)).join(''),t:COMMON.floor.t}}},
+bathroom:{b:line('M262 62h54',G,5)+box(100,156,210,56,'#fff',26)+box(92,152,226,12,'#e3e9ee',6)+box(120,192,170,20,G2,10)+box(122,210,14,18,G)+box(274,210,14,18,G)+box(290,112,8,40,G)+box(268,110,30,8,G)+box(34,40,58,84,G,10)+box(39,45,48,74,'var(--sky)',7)+box(54,164,18,66,'#e3e9ee')+path('M28 150h70q0 24-24 24H52q-24 0-24-24z','#fff')+box(60,134,6,17,G,2)+box(60,133,16,5,G,2)+box(338,122,48,44,'#fff',6)+box(334,118,56,8,'#e3e9ee',3)+path('M326 172h64q0 26-20 32v28h-26v-28q-18-6-18-32z','#fff')+box(322,164,72,10,'#e3e9ee',5),art:{
+ window:windowAt(158,28),
+ clothes:{b:'',m:COMMON.clothes.m.replace(sock(158,262,-20),''),t:''},
+ bottles:COMMON.bottles,
+ toiletries:{b:'',m:at(146,284,box(0,-5,30,10,'#fff',3)+box(30,-4,6,8,R,1),-8)+at(112,262,box(0,0,14,22,Y,4)+box(4,-6,6,6,R,1),-60)+at(112,276,box(0,0,34,4,B,2)+box(24,-5,10,6,'#fff',1),10),t:box(112,130,13,22,Y)+box(115,124,7,6,R,1)+box(129,126,12,26,O)+box(132,120,6,6,C,1)+box(145,134,14,18,B)},
+ mirror:{b:'',m:line('M44 62q12-12 22 0t18-4M46 90q14 10 20-2t18 6','#fff',6)+dot(56,106,7,G)+dot(74,76,5,G),t:line('M50 78l18-22M54 92l26-32','#fff',4)+star(82,52)},
+ sink:{b:'',m:path('M30 152h66q-3 12-9 8-4 14-10 2-8 14-14 0-6 10-12 0-14 8-21-10z',SLIME),t:star(90,150)},
+ bath:{b:'',m:path('M102 164h206v10q-10 14-18 2-10 18-22 2-12 12-22 0-14 22-28 0-10 14-22 2-14 14-26-2-12 14-24 0-12 12-22 0-14 4-22-14z',MUD,'opacity=".75"'),t:[130,146,164,180,198,214].map((x,i)=>dot(x,150-i%2*5,10,'#eef8fc')).join('')+at(236,142,dot(0,0,14,'#fff',9)+dot(9,-12,8,'#fff')+path('M16-13l9 2-9 3z',R)+dot(11,-14,1.5,'#35152b'))+star(290,178)},
+ toilet:{b:'',m:path('M328 174h60q-2 14-8 10-5 14-11 0-6 12-12 0-6 16-12 2-12 6-17-12z',SLIME)+dot(362,146,6,SLIME)+line('M350 112q-8-8 0-16M368 112q-8-8 0-16',SLIME,3),t:star(384,176)},
+ towels:{b:'',m:path('M270 60h14l10 52-10 8-8-12-8 4z',O),t:box(266,60,20,46,O,2)+box(291,60,20,46,B,2)+line('M266 97h20M291 97h20','#fff',3)},
+ bin:{b:bin(2,204),m:paper(8,200)+paper(23,198)+paper(16,189)+bin(2,204)+paper(42,250),t:star(34,200)},
+ rubbish:{b:bin(2,204),m:COMMON.rubbish.m,t:paper(11,202)+paper(23,200)+bin(2,204)},
+ floor:{b:'',m:COMMON.floor.m+path('M150 262q14-10 34 0t30 2q8 12-20 14t-44-16z',B,'opacity=".7"'),t:COMMON.floor.t}}},
+other:{b:shelf+lamp+box(112,128,184,102,W)+[136,170].map(y=>box(120,y,82,28,'#8f4c2c',2)+box(206,y,82,28,'#8f4c2c',2)+dot(161,y+14,3,Y)+dot(247,y+14,3,Y)).join('')+box(118,204,172,18,W2,2),art:{}}};
+// Jobs in the ready-made lists. Anything else is matched by the words in it.
+const BYTEXT={'Take cups and plates to the kitchen':'cups','Put away things that belong in other rooms':'stray','Put away clean dishes':'dishes','Wash up or load the dishwasher':'washup','Clear the worktops':'worktop','Wipe the worktops':'spill','Throw away empty bottles':'bottles','Put toiletries back in their place':'toiletries','Pick up towels and clothes':'clothes','Vacuum the sofa and floor':'floor'};
+const WORDS=[['bin',/\bempty.*\bbins?\b|recycling|bins? out/],['rubbish',/rubbish|trash|litter|wrappers?|\bbins?\b/],['floor',/vacuum|hoover|sweep|\bmop|carpet|\brug/],['toys',/\btoys?\b|tedd(y|ies)|lego|\bdolls?\b|\bgames?\b|puzzle/],['pens',/\bpens?\b|pencil|crayon|felt.?tip|colouring|stationery/],['towels',/towel/],['clothes',/cloth|laundry|\bsocks?\b|pyjama|jumper|shirt|uniform|wardrobe|\bshoes?\b/],['books',/\bbooks?\b|magazine|comics?\b/],['cups',/\bcups?\b|\bplates?\b|\bmugs?\b|\bglass(es)?\b|\bbowls?\b|\bdish/],['mirror',/mirror/],['window',/curtain|window|\bblinds?\b/],['cables',/cable|charger|remote/],['toilet',/toilet|\bloo\b/],['bath',/\bbath\b|shower/],['sink',/\bsink|\btaps?\b/],['hob',/\bhob\b|cooker|oven/],['fridge',/fridge/],['spill',/worktop|counter/],['cushions',/cushion|blanket|sofa/],['table',/table/],['dust',/dust|shel(f|ves)|polish/],['bed',/\bbed\b|duvet|pillow|bedding/]];
+function plan(r){
+ const own=(SCENE[r.kind]||SCENE.other).art,out=[];let spare=0;
+ for(const t of r.tasks){
+  const s=t.text.toLowerCase();let k=BYTEXT[t.text]||(WORDS.find(([k,w])=>w.test(s)&&(own[k]||COMMON[k]))||[])[0],a=k&&(own[k]||COMMON[k]);
+  if(!a){k='extra'+spare%EXTRA.length;a=EXTRA[spare++%EXTRA.length]}
+  const e=out.find(x=>x.k===k);e?e.done=e.done&&t.done:out.push({k,a,done:t.done});
+ }
+ return out;
+}
 let drawn;
 function art(){
- const r=cur(),n=r.tasks.length,d=r.tasks.filter(t=>t.done).length;
- if(drawn!==r.id+r.kind){drawn=r.id+r.kind;$('art').innerHTML=
- `<rect x="-600" y="-600" width="1600" height="810" fill="var(--wall)"/>${Array.from({length:32},(_,i)=>`<rect x="${i*50-600}" y="-600" width="22" height="810" fill="var(--wall2)"/>`).join('')}<rect x="-600" y="208" width="1600" height="1500" fill="var(--floor)"/><rect x="-600" y="202" width="1600" height="9" fill="#fff6ea"/>
- ${box(34,40,64,88,'#fff6ea')}${box(40,46,52,76,'var(--sky)',1)}<path d="M66 46v76M40 84h52" stroke="#fff6ea" stroke-width="4"/><circle cx="79" cy="62" r="7" fill="#fff3b8"/>
- ${box(172,36,76,54,'#7a3d22',2)}${box(178,42,64,42,'#fff6ea',1)}<path d="M178 84l20-26 14 16 10-10 20 20z" fill="#e4472b"/>
- <path d="M345 208v-92" stroke="#7a3d22" stroke-width="6"/><path d="M326 80h38l13 38h-64z" fill="#ff8f6b"/><ellipse cx="345" cy="209" rx="20" ry="5" fill="#7a3d22"/>
- <ellipse cx="204" cy="258" rx="164" ry="32" fill="#f0b7a6"/><ellipse cx="204" cy="258" rx="140" ry="24" fill="#f7d2c4"/><ellipse cx="206" cy="229" rx="116" ry="8" fill="#35152b" opacity=".25"/>${F[r.kind]||F.other}${J.map(j=>`<g class="junk">${j}</g>`).join('')}`}
- const gone=n?Math.floor(J.length*d/n):0;
- $('art').querySelectorAll('.junk').forEach((g,i)=>g.classList.toggle('gone',i<gone));
+ const r=cur(),p=plan(r),key=r.id+r.kind+p.map(x=>x.k);
+ if(drawn!==key){drawn=key;$('art').innerHTML=
+ `<rect x="-600" y="-600" width="1600" height="810" fill="var(--wall)"/>${Array.from({length:32},(_,i)=>`<rect x="${i*50-600}" y="-600" width="22" height="810" fill="var(--wall2)"/>`).join('')}<rect x="-600" y="208" width="1600" height="1500" fill="var(--floor)"/><rect x="-600" y="202" width="1600" height="9" fill="#fff6ea"/>`
+ +dot(204,262,172,'#f0b7a6',34)+dot(204,262,148,'#f7d2c4',26)+`<ellipse cx="206" cy="229" rx="116" ry="8" fill="#35152b" opacity=".25"/>`
+ +(p.some(x=>x.k==='window')||r.kind==='bathroom'?'':COMMON.window.b+COMMON.window.t)+(SCENE[r.kind]||SCENE.other).b
+ +p.map(x=>x.a.b).join('')+p.map(x=>`<g class="tidy" data-k="${x.k}">${x.a.t}</g>`).join('')
+ +[...p].sort((a,b)=>(b.k==='floor')-(a.k==='floor')).map(x=>`<g class="junk" data-k="${x.k}">${x.a.m}</g>`).join('')}
+ for(const x of p)$('art').querySelectorAll(`[data-k="${x.k}"]`).forEach(g=>g.classList.toggle('gone',g.classList.contains('junk')===x.done));
 }
 const I={edit:'<svg viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>',del:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};

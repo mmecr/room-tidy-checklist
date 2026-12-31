@@ -1,9 +1,9 @@
 # Room tidy checklist
 
-A small web app for tidying a room, one job at a time. Tick off jobs and the clutter in the picture disappears.
+A small web app for tidying a room, one job at a time. Each job has its own mess in the picture, which is tidied away when the job is ticked.
 
 - Ready-made lists for a bedroom, living room, kitchen and bathroom
-- Add, edit and delete jobs and rooms, with undo
+- Add, edit and delete jobs and rooms, with undo. The picture is matched to words in the job, such as "toys" or "socks"
 - Works without internet once it has been opened
 - Lists stay on the phone that made them
 
