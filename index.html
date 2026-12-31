@@ -42,7 +42,8 @@ form.row{display:flex;gap:8px;margin:16px 0}li form.row{flex:1;margin:4px 0}form
 #items{border:2px solid var(--line);border-radius:16px;padding:14px;margin-bottom:18px}#items h2{font-size:18px;font-weight:600;margin:14px 0 8px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
 .tile{border:2px solid var(--line);padding:6px 4px;font:700 13px/1.2 Nunito,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:4px}.tile svg{width:56px;height:46px}.tile[aria-pressed=true]{border-color:var(--red);outline:2px solid var(--red)}
-.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:44px;position:sticky;top:clamp(180px,36vh,310px);background:var(--bg);padding:6px 0;z-index:1}.bar strong{margin-right:auto}.bar button:not(.main){border:2px solid var(--line);padding:8px 0;width:44px}#plainItems{margin-top:12px;padding-left:0;text-decoration:underline}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:44px;position:sticky;top:clamp(180px,36vh,310px);background:var(--bg);padding:6px;margin:0 -6px;z-index:1}.bar strong{flex:1 0 100%;line-height:1.2}.bar .main{margin-left:auto}.sw.strip{flex:1 0 100%;display:flex;overflow-x:auto;gap:4px;padding:3px}.strip>*{flex:none}.sw .orig{background:linear-gradient(135deg,var(--bg) 45%,var(--red) 45% 55%,var(--bg) 55%) padding-box}
+.bar>button:not(.main){border:2px solid var(--line);padding:8px 0;width:44px}#plainItems{margin-top:12px;padding-left:0;text-decoration:underline}
 #art .junk{pointer-events:none}#art.edit{touch-action:none}#art.edit .item{cursor:grab}#art.edit .junk:not(.gone){opacity:.3}#ring{stroke:#cf3a22;stroke-width:2.5;stroke-dasharray:6 4;pointer-events:none}
 .tools [aria-expanded=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 #colours{border:2px solid var(--line);border-radius:16px;padding:14px 14px 10px;margin-bottom:18px}
@@ -173,6 +174,19 @@ picture:{n:'Picture',d:box(172,36,76,54,W,2)+box(178,42,64,42,C,1)+path('M178 84
 clock:{n:'Clock',d:dot(0,0,19,'#35152b')+dot(0,0,15,'#fff')+line('M0-9v9l6 4','#35152b',2.5)},
 bunting:{n:'Bunting',d:line('M0 0q60 26 120 0','#fff',2)+[[6,3,R],[26,9,Y],[48,12,B],[70,12,O],[92,8,'#7f55b8'],[110,3,'#7cc36a']].map(([x,y,c])=>path(`M${x-8} ${y}h16l-8 17z`,c)).join('')},
 lights:{n:'Fairy lights',d:line('M0 0q30 20 60 2t60 0','#35152b',1.5)+[[6,5],[20,11],[36,13],[52,8],[68,-1],[84,-7],[102,-6],[116,-1]].map(([x,y])=>dot(x,y+4,7,'#fff3b8')+dot(x,y+4,4,Y)).join('')}};
+// Which drawn colours change when an item is recoloured: m the main one, d darker, l lighter.
+const WOOD={[W]:'m',[W2]:'d','#94532f':'l'};
+const TINT={window:{'var(--curtain)':'m','var(--curtain2)':'d'},rug:{'var(--rug)':'m','var(--rug2)':'d'},bed:{'var(--duvet)':'m','var(--duvet2)':'d'},
+sofa:{'#2d7fa6':'m',[B]:'l',[B2]:'d'},wardrobe:WOOD,drawers:WOOD,bedside:WOOD,desk:WOOD,coffee:WOOD,tv:WOOD,shelf:WOOD,mirror:WOOD,picture:WOOD,chair:{[B]:'m'},lamp:{[O]:'m'},
+toybox:{[O]:'m',[R]:'d'},bin:{[G]:'m','#6f7c88':'d'},basket:{'#c9a987':'m','#a98660':'d'},beanbag:{'#7f55b8':'m','#63409a':'d'},plant:{[O]:'m',[R]:'d'},fish:{[R]:'m'},guitar:{[O]:'m'},
+football:{'#fff':'m'},teddy:{'#a8673a':'m','#e0b184':'l'},cat:{'#6b5a66':'m','#d3c4cc':'l'},clock:{'#35152b':'m'},bunting:{[R]:'m',[Y]:'l',[B]:'m',[O]:'l','#7f55b8':'m','#7cc36a':'l'},lights:{'#fff3b8':'l',[Y]:'m'}};
+const HEX=/^#[0-9a-f]{6}$/i,mix=(c,to,n)=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*n+parseInt(to.slice(i,i+2),16)*(1-n)).toString(16).padStart(2,'0')).join('');
+function tint(i,s){
+ if(!s||!HEX.test(i.c))return s||'';const m={m:i.c,d:mix(i.c,'#35152b',.74),l:mix(i.c,'#ffffff',.6)},T=TINT[i.k];
+ return s.replace(/"(#[0-9a-f]{3,6}|var\(--\w+\))"/g,(a,c)=>T[c]?`"${m[T[c]]}"`:a);
+}
+// Things drawn on these items repeat part of the item, so they take its colour too.
+const WHOLE=['window','bed','toybox','bin'];
 // What each room starts with. Extra numbers move an item from where it is drawn.
 const START={bedroom:['window','rug','shelf','bed','lamp','toybox','bin','basket'],living:['window','rug','picture','sofa','tv','bin','coffee'],kitchen:['window','rug',['bin',-34,-2]],bathroom:[['window',124,-12],'rug',['bin',-80,4]],other:['window','rug','shelf','drawers','lamp']};
 const itemsOf=r=>(r.items||(START[r.kind]||START.other).map(s=>{const [k,x=0,y=0]=[].concat(s);return{id:k,k,x,y}})).filter(i=>ITEMS[i.k]);
@@ -233,7 +247,7 @@ function paint(){
 }
 function palette(){
  const r=cur(),open=$('paint').getAttribute('aria-expanded')==='true';$('colours').hidden=!open;if(!open)return;
- const set=(k,c)=>{r.colours={...r.colours,[k]:c};save();paint();mark()};
+ const set=(k,c)=>{r.colours={...r.colours,[k]:c};const it={duvet:'bed',curtain:'window',rug:'rug'}[k];(r.items||[]).forEach(i=>{if(i.k===it)delete i.c});save();paint();art();mark()};
  const mark=()=>$('colours').querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===colour(r,b.dataset.k)));
  const own=()=>$('colours').querySelectorAll('input').forEach(i=>{const c=colour(r,i.dataset.k);i.classList.toggle('on',!!c&&!PAINT.some(p=>p[1]===c))});
  $('colours').replaceChildren(...parts(r).map(([k,name])=>{
@@ -251,8 +265,8 @@ function art(){
  const r=cur(),p=plan(r),L=itemsOf(r),edit=open('things'),key=JSON.stringify([r.id,r.kind,p.map(x=>x.k),L]);
  if(drawn!==key){drawn=key;
   const tidy=(x,s)=>s?`<g class="tidy" data-k="${x.k}">${s}</g>`:'',junk=(x,s)=>s?`<g class="junk" data-k="${x.k}">${s}</g>`:'',host=new Set();
-  const draw1=i=>{const first=!host.has(i.k);host.add(i.k);const mine=first?p.filter(x=>x.a.h===i.k):[];
-   return `<g class="item" data-i="${i.id}" transform="translate(${+i.x||0} ${+i.y||0})">${ITEMS[i.k].d}${mine.some(x=>x.k==='bed'||x.k==='cushions'||x.k==='window')?'':ITEMS[i.k].idle||''}${mine.map(x=>tidy(x,x.a.ht)).join('')}${mine.map(x=>junk(x,x.a.hm)).join('')}</g>`};
+  const draw1=i=>{const first=!host.has(i.k);host.add(i.k);const mine=first?p.filter(x=>x.a.h===i.k):[],own=s=>WHOLE.includes(i.k)?tint(i,s):s;
+   return `<g class="item" data-i="${i.id}" transform="translate(${+i.x||0} ${+i.y||0})">${tint(i,ITEMS[i.k].d)}${mine.some(x=>x.k==='bed'||x.k==='cushions'||x.k==='window')?'':tint(i,ITEMS[i.k].idle)}${mine.map(x=>tidy(x,own(x.a.ht))).join('')}${mine.map(x=>junk(x,own(x.a.hm))).join('')}</g>`};
   const S1=L.map((i,n)=>[i,n]).sort((a,b)=>layer(a[0])-layer(b[0])||a[1]-b[1]).map(a=>a[0]),back=S1.filter(i=>layer(i)<0),front=S1.filter(i=>layer(i)>=0);
   $('art').innerHTML='<rect x="-600" y="-600" width="1600" height="810" fill="var(--wall)"/><rect x="-600" y="208" width="1600" height="1500" fill="var(--floor)"/><rect x="-600" y="202" width="1600" height="9" fill="#fff6ea"/>'
   +back.map(draw1).join('')+(SCENE[r.kind]||SCENE.other).b+p.map(x=>tidy(x,x.a.t)).join('')
@@ -286,11 +300,19 @@ function add(k){
 function things(){
  const on=open('things');$('items').hidden=!on;if(!on){sel=null;return}
  const r=cur(),L=itemsOf(r);if(!L.some(i=>i.id===sel))sel=null;
- const tile=(k,label,fn)=>{const b=el('button',{type:'button',className:'tile',innerHTML:`<svg viewBox="0 0 10 10" aria-hidden="true"><g>${ITEMS[k].d+(ITEMS[k].idle||'')}</g></svg>`,onclick:fn},el('span',{textContent:ITEMS[k].n}));b.setAttribute('aria-label',label);return b};
+ const pic=i=>tint(i,ITEMS[i.k].d)+tint(i,ITEMS[i.k].idle);
+ const tile=(i,label,fn)=>{const k=i.k;const b=el('button',{type:'button',className:'tile',innerHTML:`<svg viewBox="0 0 10 10" aria-hidden="true"><g>${pic(i)}</g></svg>`,onclick:fn},el('span',{textContent:ITEMS[k].n}));b.setAttribute('aria-label',label);return b};
  const s=L.find(i=>i.id===sel),btn=(t,label,fn,c='')=>{const b=el('button',{type:'button',textContent:t,className:c,onclick:fn});b.setAttribute('aria-label',label);return b};
- const bar=el('div',{className:'bar'},...(s?[el('strong',{textContent:ITEMS[s.k].n}),btn('←','Move left',()=>move(-10,0)),btn('→','Move right',()=>move(10,0)),btn('↑','Move up',()=>move(0,-10)),btn('↓','Move down',()=>move(0,10)),btn('Remove','Remove '+ITEMS[s.k].n,()=>change(ITEMS[s.k].n+' removed',()=>{const L=mine();cur().items=L.filter(i=>i.id!==s.id);sel=null}),'main')]:[el('span',{textContent:L.length?'Tap an item to move or remove it. You can drag it in the picture.':'Nothing here yet. Add something below.'})]));
- $('items').replaceChildren(bar,el('h2',{textContent:'In the room'}),el('div',{className:'tiles'},...L.map(i=>{const b=tile(i.k,'Choose '+ITEMS[i.k].n,()=>{sel=sel===i.id?null:i.id;ring();things()});b.setAttribute('aria-pressed',i.id===sel);return b})),
-  el('h2',{textContent:'Add something'}),el('div',{className:'tiles'},...(L.length<40?Object.keys(ITEMS).map(k=>tile(k,'Add '+ITEMS[k].n,()=>add(k))):[el('span',{textContent:'The room is full. Remove something first.'})])),
+ const bar=el('div',{className:'bar'},...(s?[el('strong',{textContent:ITEMS[s.k].n}),btn('←','Move left',()=>move(-10,0)),btn('→','Move right',()=>move(10,0)),btn('↑','Move up',()=>move(0,-10)),btn('↓','Move down',()=>move(0,10)),btn('Remove','Remove '+ITEMS[s.k].n,()=>change(ITEMS[s.k].n+' removed',()=>{const L=mine();cur().items=L.filter(i=>i.id!==s.id);sel=null}),'main')]:[el('span',{textContent:L.length?'Tap an item to move it, change its colour or remove it. You can drag it in the picture.':'Nothing here yet. Add something below.'})]));
+ if(s){
+  const strip=el('div',{className:'sw strip'}),mix1=el('input',{type:'color',id:'mix-item',title:'Any colour',value:HEX.test(s.c)?s.c:'#e4472b'});
+  const mark=c=>{strip.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===(c||'')));mix1.classList.toggle('on',!!c&&!PAINT.some(p=>p[1]===c))};
+  const pick=c=>{const i=mine().find(i=>i.id===sel);if(!i)return;if(c)i.c=c;else delete i.c;save();art();mark(c);const g=$('items').querySelector('.tile[aria-pressed=true] g');if(g)g.innerHTML=pic(i)};
+  for(const [n,c] of [['Original',''],...PAINT]){const b=el('button',{type:'button',title:n,onclick(){pick(c)}});b.dataset.c=c;c?b.style.backgroundColor=c:b.className='orig';b.setAttribute('aria-label',ITEMS[s.k].n+' colour: '+n);strip.append(b)}
+  mix1.setAttribute('aria-label',ITEMS[s.k].n+': choose any colour');mix1.oninput=()=>pick(mix1.value);strip.append(mix1);mark(HEX.test(s.c)?s.c:'');bar.append(strip);
+ }
+ $('items').replaceChildren(bar,el('h2',{textContent:'In the room'}),el('div',{className:'tiles'},...L.map(i=>{const b=tile(i,'Choose '+ITEMS[i.k].n,()=>{sel=sel===i.id?null:i.id;ring();things()});b.setAttribute('aria-pressed',i.id===sel);return b})),
+  el('h2',{textContent:'Add something'}),el('div',{className:'tiles'},...(L.length<40?Object.keys(ITEMS).map(k=>tile({k},'Add '+ITEMS[k].n,()=>add(k))):[el('span',{textContent:'The room is full. Remove something first.'})])),
   el('button',{type:'button',id:'plainItems',textContent:'Use original items',onclick(){change('Original items are back',()=>{delete cur().items;sel=null})}}));
  $('items').querySelectorAll('.tile svg').forEach(v=>{const b=v.firstChild.getBBox();v.setAttribute('viewBox',`${b.x-2} ${b.y-2} ${b.width+4} ${b.height+4}`)});
 }
