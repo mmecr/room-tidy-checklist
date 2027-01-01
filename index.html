@@ -3,11 +3,11 @@
 <title>Room tidy checklist</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="A room tidying checklist. Tick off jobs and watch the clutter disappear.">
-<meta name="theme-color" content="#ffd257" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#51407f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4eaf0" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#171020" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>@font-face{font-family:Fredoka;font-weight:300 700;font-display:swap;src:url(fonts/fredoka.woff2)}@font-face{font-family:Nunito;font-weight:200 1000;font-display:swap;src:url(fonts/nunito.woff2)}</style>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#21152b);--ink:light-dark(#35152b,#fbeef4);--soft:light-dark(#79566c,#cbaebf);--line:light-dark(#ead9e2,#4b3459);--field:light-dark(#fff,#2d1e39);--wall:light-dark(#ffd257,#51407f);--floor:light-dark(#9c4a63,#38203f);--red:light-dark(#cf3a22,#ff8168);--onred:light-dark(#fff,#2b0f0a);--sky:light-dark(#9fdcf5,#1a1f4d);--duvet:#e4472b;--duvet2:#b52f18;--bed:#fff6ea;--bed2:#e6dccf;--curtain:#3f9ac4;--curtain2:#1f6485;--rug:#f7d2c4;--rug2:#f0b7a6}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#21152b);--ink:light-dark(#35152b,#fbeef4);--soft:light-dark(#79566c,#cbaebf);--line:light-dark(#ead9e2,#4b3459);--field:light-dark(#fff,#2d1e39);--wall:light-dark(#ffd257,#51407f);--wall2:light-dark(#efbf43,#453670);--floor:light-dark(#9c4a63,#5a3357);--floor2:light-dark(#77384c,#3c213c);--back:light-dark(#f4eaf0,#171020);--red:light-dark(#cf3a22,#ff8168);--onred:light-dark(#fff,#2b0f0a);--sky:light-dark(#9fdcf5,#1a1f4d);--duvet:#e4472b;--duvet2:#b52f18;--bed:#fff6ea;--bed2:#e6dccf;--curtain:#3f9ac4;--curtain2:#1f6485;--rug:#f7d2c4;--rug2:#f0b7a6}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
@@ -17,8 +17,8 @@ input,select{font-family:inherit;background:var(--field);border:2px solid var(--
 button{font-weight:500;background:none;border:0;border-radius:12px;padding:8px 14px;cursor:pointer}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .main{background:var(--red);color:var(--onred)}
-.scene{background:var(--wall);position:sticky;top:0;z-index:1}html{scroll-padding-top:min(38vh,320px)}
-.scene svg{display:block;width:100%;height:clamp(180px,36vh,310px)}
+.scene{background:var(--back);position:sticky;top:0;z-index:1}html{scroll-padding-top:min(43vh,360px)}
+.scene svg{display:block;width:100%;height:clamp(180px,41vh,350px)}
 .list{padding:18px 16px 90px;max-width:640px;margin:auto}
 h1{font-weight:600;font-size:clamp(32px,8vw,44px);line-height:1.05;margin:0}
 #status{margin:6px 0 14px;color:var(--soft)}
@@ -42,7 +42,7 @@ form.row{display:flex;gap:8px;margin:16px 0}li form.row{flex:1;margin:4px 0}form
 #items{border:2px solid var(--line);border-radius:16px;padding:14px;margin-bottom:18px}#items h2{font-size:18px;font-weight:600;margin:14px 0 8px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
 .tile{border:2px solid var(--line);padding:6px 4px;font:700 13px/1.2 Nunito,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:4px}.tile svg{width:56px;height:46px}.tile[aria-pressed=true]{border-color:var(--red);outline:2px solid var(--red)}
-.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:44px;position:sticky;top:clamp(180px,36vh,310px);background:var(--bg);padding:6px;margin:0 -6px;z-index:1}.bar strong{flex:1 0 100%;line-height:1.2}.bar .main{margin-left:auto}.sw.strip{flex:1 0 100%;display:flex;overflow-x:auto;gap:4px;padding:3px}.strip>*{flex:none}.sw .orig{background:linear-gradient(135deg,var(--bg) 45%,var(--red) 45% 55%,var(--bg) 55%) padding-box}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:44px;position:sticky;top:clamp(180px,41vh,350px);background:var(--bg);padding:6px;margin:0 -6px;z-index:1}.bar strong{flex:1 0 calc(100% - 90px);line-height:1.2}.bar>button.turn:not(.main){width:auto;padding:8px 14px}.bar .main{margin-left:auto}.sw.strip{flex:1 0 100%;display:flex;overflow-x:auto;gap:4px;padding:3px}.strip>*{flex:none}.sw .orig{background:linear-gradient(135deg,var(--bg) 45%,var(--red) 45% 55%,var(--bg) 55%) padding-box}
 .bar>button:not(.main){border:2px solid var(--line);padding:8px 0;width:44px}#plainItems{margin-top:12px;padding-left:0;text-decoration:underline}
 #art .junk{pointer-events:none}#art.edit{touch-action:none}#art.edit .item{cursor:grab}#art.edit .junk:not(.gone){opacity:.3}#ring{stroke:#cf3a22;stroke-width:2.5;stroke-dasharray:6 4;pointer-events:none}
 .tools [aria-expanded=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
@@ -59,7 +59,7 @@ dialog h2{margin:0 0 12px;font-size:26px}dialog label{display:block;margin-botto
 @media(prefers-reduced-motion:reduce){.junk,.tidy{transition:none}}
 </style></head><body>
 <main>
-<div class="scene"><svg id="art" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A room that gets tidier as you tick off jobs"></svg></div>
+<div class="scene"><svg id="art" viewBox="0 0 800 616" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A room that gets tidier as you tick off jobs"></svg></div>
 <section class="list">
 <h1 id="title"></h1><p id="status" role="status"></p>
 <div id="rooms" role="group" aria-label="Rooms"></div>
@@ -85,7 +85,7 @@ const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const room=(k,n)=>({id:id(),kind:k,name:n||P[k][0],tasks:P[k][1].map(t=>({id:id(),text:t,done:false}))});
 let S,editing=null,before=null,timer;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch{}
-if(!S||!Array.isArray(S.rooms)||!S.rooms.length){const r=['bedroom','living','kitchen','bathroom'].map(k=>room(k));S={v:5,rooms:r,cur:r[0].id,draft:''}}
+if(!S||!Array.isArray(S.rooms)||!S.rooms.length){const r=['bedroom','living','kitchen','bathroom'].map(k=>room(k));S={v:6,rooms:r,cur:r[0].id,draft:''}}
 // Version 2 gave the bedroom a new list. Keep ticks, and any jobs people added or reworded themselves.
 if(!S.v){
  const OLD={'Open the curtains and a window':0,'Make the bed':1,'Put dirty clothes in the laundry basket':2,'Fold or hang up clean clothes':2,'Put rubbish in a bag':3,'Put away anything left on the floor':4,'Take cups and plates to the kitchen':7,'Dust the surfaces':8,'Vacuum the floor':9,'Clear the bedside table':-1};
@@ -101,6 +101,21 @@ if(S.v===2){for(const r of S.rooms)for(const t of r.tasks)if(t.text==='Open the 
 if(S.v===3){for(const r of S.rooms)if(r.colours&&r.colours.bed){r.colours.duvet=r.colours.bed;delete r.colours.bed}S.v=4}
 // Version 5 made the window an item, so rooms with their own set of items need one.
 if(S.v===4){for(const r of S.rooms)if(r.items)r.items.unshift({id:id(),k:'window',x:r.kind==='bathroom'?124:0,y:r.kind==='bathroom'?-12:0});S.v=5}
+// Version 6 made the picture a corner room. Each saved item goes to about the same place in it, and nothing ends up on top of anything else.
+function toCorner(r){
+ const fixed={kitchen:['fridge','units'],bathroom:['rail','bmirror','bath','toilet','basin']}[r.kind]||[],start=(START[r.kind]||START.other).map(s=>make(s,s[0])),L=[],later=[];
+ for(const k of fixed)L.push({...start.find(s=>s.k===k),id:id()});
+ const was={bin:{kitchen:[-34,-2],bathroom:[-80,4]}[r.kind],window:r.kind==='bathroom'?[124,-12]:null};
+ for(const o of r.items){const d=ITEMS[o.k];if(!d)continue;const c=o.c?{c:o.c}:{},x=+o.x||0,y=+o.y||0,[wx,wy]=was[o.k]||[0,0],same=start.find(s=>s.k===o.k&&!L.some(i=>i.k===o.k));
+  if(same&&x===wx&&y===wy){L.push({...same,id:o.id,...c});continue}
+  const X=Math.min(1,Math.max(0,(d.cx+x)/400))*800,side=Math.abs(X-OX)/K,f=X<OX?'l':'r';
+  if(d.wall)later.push({id:o.id,k:o.k,f,t:side,h:(205-d.cy-y)*1.25,...c});
+  else{const q=Math.min(1,Math.max(0,(d.fy+y-205)/90)),back=OY+Q*side,front=OY+Q*(2*ROOM-side),[a,b]=floorAt(X,back+(front-back)*q);later.push({id:o.id,k:o.k,f,a,b,...c})}
+ }
+ const size=i=>ITEMS[i.k].wall?ITEMS[i.k].w:ITEMS[i.k].w*ITEMS[i.k].D;
+ for(const i of later.sort((a,b)=>size(b)-size(a))){L.push(i);settle(i,L)}
+ r.items=L;
+}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{$('note').textContent='This browser is blocking storage, so your lists will be lost when you close the page.'}};
 const cur=()=>S.rooms.find(r=>r.id===S.cur)||S.rooms[0];
 
@@ -120,66 +135,96 @@ const bin=(x,y)=>path(`M${x} ${y}h28l-4 34h-20z`,G)+box(x-2,y-3,32,6,'#6f7c88',3
 // A blackout roller blind: plain fabric of the given length, on a roll at the top of the window.
 const blind=(len,roll)=>box(-4,0,72,len,'var(--curtain)',1)+box(-4,len-6,72,6,'var(--curtain2)',2)+line(`M32 ${len}v7`,C,2)+dot(32,len+9,3,C)+box(-7,-roll/2-1,78,roll,'var(--curtain2)',roll/2)+box(-3,-roll/2+1,70,roll*.3,'var(--curtain)',2)+box(-10,-roll/2-2,5,roll+2,C,2)+box(69,-roll/2-2,5,roll+2,C,2);
 const teddy=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})">${dot(-9,-26,5,'#a8673a')+dot(9,-26,5,'#a8673a')+dot(-11,11,7,'#a8673a')+dot(11,11,7,'#a8673a')+dot(0,2,13,'#a8673a',14)+dot(0,4,7,'#e0b184',8)+dot(0,-18,12,'#a8673a')+dot(0,-14,5,'#e0b184',4)+dot(-4,-20,1.6,'#35152b')+dot(4,-20,1.6,'#35152b')+dot(0,-16,1.8,'#35152b')}</g>`;
-// Each job is drawn as m: the mess until it is ticked, t: how it looks once tidy.
-// Some belong to an item (h). Their hm and ht are drawn on that item and move with it.
+// The room is a corner seen from above. Floor positions are a (along the left wall) and b (along the right wall), 0 to ROOM from the corner.
+// Things on a wall have t (along it from the corner) and h (height of their middle). f is the side a thing faces from: l or r.
+// Every item is drawn as if it stood against the right wall, and mirrored for the left one.
+const ROOM=450,TALL=240,S3=1.2,K=390/450,Q=175.5/450,OX=400,OY=252;
+const spotAt=(a,b,h=0)=>[OX+K*(b-a),OY+Q*(a+b)-h],floorAt=(x,y)=>{const p=(x-OX)/K,q=(y-OY)/Q;return[(q-p)/2,(q+p)/2]};
+const num=n=>Math.round(n*10)/10;
+function pen3(cx,fy,flat){
+ const pt=(x,y,z)=>[K*(x-cx-z),y-fy+Q*(x-cx+z)],poly=(ps,f,o='',w=1)=>`<polygon points="${ps.map(p=>num(p[0])+','+num(p[1])).join(' ')}" fill="${f}" stroke="${f}" stroke-width="${w}" stroke-linejoin="round" ${o}/>`;
+ const P={
+  up:(x,y,z,s)=>{const[X,Y]=flat?[x-cx,y-fy]:pt(x,y,z);return`<g transform="translate(${num(X)} ${num(Y)})">${s}</g>`},
+  face:(z,s)=>flat?`<g transform="translate(${-cx} ${-fy})">${s}</g>`:`<g transform="matrix(${K} ${Q} 0 1 ${num(K*(-cx-z))} ${num(-fy+Q*(z-cx))})">${s}</g>`,
+  top:(y,s)=>`<g transform="matrix(${K} ${Q} ${-K} ${Q} ${num(-K*cx)} ${num(y-fy-Q*cx)})">${s}</g>`,
+  cube(x,y,w,h,z0,z1,c,soft=1,lid=true){
+   const X=x+w,Y=y+h,top=[pt(x,y,z0),pt(X,y,z0),pt(X,y,z1),pt(x,y,z1)],side=[pt(X,y,z0),pt(X,y,z1),pt(X,Y,z1),pt(X,Y,z0)],front=[pt(x,y,z1),pt(X,y,z1),pt(X,Y,z1),pt(x,Y,z1)];
+   return poly(side,c,'',soft)+poly(side,'black','opacity=".26"',soft)+(lid?poly(top,c,'',soft)+poly(top,'white','opacity=".22"',soft):'')+poly(front,c,'',soft)}};
+ return P;
+}
+// Each job is drawn as m: the mess on the floor until it is ticked, t: how the floor looks once tidy.
+// Some belong to an item (h). Their hm and ht are drawn on that item and move with it. Functions draw with the item's own pen.
+const bag=(x,y,a)=>at(x,y,path('M-10-5l4 2h12l4-2v12l-4-2H-6l-4 2z',O),a);
 const COMMON={
 window:{h:'window',hm:at(34,40,blind(92,9)),ht:at(34,40,blind(17,14))},
-rubbish:{h:'bin',m:paper(124,266)+paper(146,280)+at(104,284,path('M-10-5l4 2h12l4-2v12l-4-2H-6l-4 2z',O),-15),ht:paper(91,198)+paper(103,196)+bin(82,200)},
-bin:{h:'bin',hm:paper(88,196)+paper(103,194)+paper(96,185)+bin(82,200),m:paper(76,240)+at(108,244,path('M-10-5l4 2h12l4-2v12l-4-2H-6l-4 2z',O),20),ht:star(110,194)},
-clothes:{m:path('M172 246l18-9 8 6h12l8-6 18 9-7 14-8-3v23h-34v-23l-8 3z',B)+path('M187 270h34v10h-34z','#2d7fa6')+sock(232,238,12)+sock(158,262,-20),h:'basket',ht:path('M328 215q6-13 16-9 12-8 22 9z',B)},
-toys:{h:'toybox',m:teddy(44,262)+box(68,262,15,15,B,2)+box(78,276,15,15,Y,2)+box(63,277,15,15,R,2)+at(16,284,path('M0 0q2-9 10-9h8q8 0 10 9z',B)+dot(7,2,4,'#35152b')+dot(21,2,4,'#35152b')),ht:teddy(34,182,.8)+box(52,172,13,13,B,2)+box(64,174,12,12,Y,2)+path('M16 190h64v40H16z',O)+box(12,184,72,9,R)+star(48,211,9)},
-pens:{m:pen(238,276,-25,R)+pen(252,284,12,B2)+pen(232,290,4,Y)+pen(262,268,40,O),h:'shelf',ht:at(268,56,line('M4 8l-3-17',R,4)+line('M9 8V-13',B2,4)+line('M14 8l4-16',Y,4)+box(0,4,18,20,C,2))},
-books:{m:path('M276 246q12-7 20 0 8-7 20 0v20q-12-6-20 0-8-6-20 0z',C)+line('M296 246v20M282 251l8 1M302 252l8-1','#c9b49c',2)+at(284,276,box(0,0,40,9,R,2),8),h:'shelf',ht:[R,C,B,Y,O].map((c,i)=>box(176+i*12,i%2?52:48,11,i%2?28:32,c,1)).join('')},
+rubbish:{h:'bin',m:paper(124,266)+paper(146,280)+bag(104,284,-15),ht:paper(91,198)+paper(103,196)+bin(82,200)},
+bin:{h:'bin',hm:paper(88,196)+paper(103,194)+paper(96,185)+bin(82,200),m:paper(76,240)+bag(108,244,20),ht:star(110,194)},
+clothes:{h:'basket',m:path('M172 246l18-9 8 6h12l8-6 18 9-7 14-8-3v23h-34v-23l-8 3z',B)+path('M187 270h34v10h-34z','#2d7fa6')+sock(232,238,12)+sock(158,262,-20),ht:path('M328 215q6-13 16-9 12-8 22 9z',B)},
+toys:{h:'toybox',m:teddy(44,262)+box(68,262,15,15,B,2)+box(78,276,15,15,Y,2)+box(63,277,15,15,R,2)+at(16,284,path('M0 0q2-9 10-9h8q8 0 10 9z',B)+dot(7,2,4,'#35152b')+dot(21,2,4,'#35152b')),
+ ht:P=>P.up(34,186,0,teddy(0,0,.85))+P.up(58,182,0,box(-7,-7,15,15,B,2))+P.up(70,184,0,box(-5,-6,13,13,Y,2))+P.cube(16,190,64,40,-18,18,O,1,false)+P.face(18,box(14,187,68,8,R,2)+star(48,212,9))},
+pens:{h:'shelf',m:pen(238,276,-25,R)+pen(252,284,12,B2)+pen(232,290,4,Y)+pen(262,268,40,O),ht:at(268,56,line('M4 8l-3-17',R,4)+line('M9 8V-13',B2,4)+line('M14 8l4-16',Y,4)+box(0,4,18,20,C,2))},
+books:{h:'shelf',m:path('M276 246q12-7 20 0 8-7 20 0v20q-12-6-20 0-8-6-20 0z',C)+line('M296 246v20M282 251l8 1M302 252l8-1','#c9b49c',2)+at(284,276,box(0,0,40,9,R,2),8),ht:[R,C,B,Y,O].map((c,i)=>box(176+i*12,i%2?52:48,11,i%2?28:32,c,1)).join('')},
 cups:{m:cup(330,262,'#fff')+dot(354,290,20,'#fff',5)+dot(354,289,12,G2,3)+dot(350,288,3,MUD,1.5)},
 floor:{m:[[120,246],[148,250],[164,288],[205,290],[226,250],[262,256],[318,284],[92,254],[186,240],[250,240],[290,242],[214,284]].map(([x,y],i)=>dot(x,y,i%3+2,MUD,i%2+1.5)).join('')+dot(140,292,9,G,4)+dot(306,240,8,G,4),t:star(120,250,7)+star(290,276,9)+star(204,288,6)},
 dust:{h:'shelf',hm:web(302,86)+dot(190,79,14,G2,3)+dot(245,79,17,G2,3),ht:star(306,74)},
 cables:{m:line('M300 252q20-18 26 0t-16 10 20 10 24-16 10 14','#35152b',3)+at(330,276,box(0,0,30,11,'#35152b',4)+dot(6,5.5,2,R)+dot(14,5.5,2,C)+dot(21,5.5,2,C),-12)},
 bottles:{m:at(262,262,box(0,0,32,13,B,5)+box(32,3,7,7,C,2),14)+at(238,284,box(0,0,28,12,O,5)+box(28,3,7,6,C,2),-10)},
 stray:{m:dot(296,278,12,O)+line('M286 274q10 7 20 1','#fff',3)+sock(268,254,10)+at(318,256,box(0,0,30,24,'#c9a987',2)+line('M0 7h30M15 0v24','#a98660',2))}};
-const EXTRA=[at(150,276,box(0,0,30,20,'#c9a987',2)+line('M15 0v20','#a98660',3)),dot(262,284,11,O)+line('M253 280q9 7 18 1','#fff',3),sock(300,268,8),at(196,284,path('M-12-10h24l5 22h-34z',B)+line('M-6-10q6-12 12 0',B2,3))].map(m=>({b:'',m}));
-// Things people can add, move and remove. d is the drawing, y the height it stands at (none for things on the wall),
-// idle how it looks when no job is linked to it.
-const shade=(x,y,w)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="7" fill="#35152b" opacity=".25"/>`;
-const madeBed=box(122,163,46,26,'#e6dccf',11)+box(127,168,46,23,'#fff',10)
- +path('M164 203v-15q1-14 19-16 52-8 102 0 13 3 13 16v15q-8 7-17 0-8 7-17 0-8 7-17 0-8 7-17 0-8 7-17 0-8 7-17 0-8 7-17 0-8 7-15 0z','var(--duvet)')
- +path('M164 203v-15q1-14 19-16l16-2q-17 5-17 20v13q-10 7-18 0z','var(--duvet2)')+line('M222 171q-5 15-2 29M254 170q-4 15 0 30M280 173q-3 13 1 26','var(--duvet2)',2.5)+teddy(218,156,.75);
-const cushions=box(130,144,38,34,O,8)+box(236,144,38,34,Y,8)+box(176,164,50,26,R)+line('M176 172h50M176 182h50',R2,3);
+const EXTRA=[at(150,276,box(0,0,30,20,'#c9a987',2)+line('M15 0v20','#a98660',3)),dot(262,284,11,O)+line('M253 280q9 7 18 1','#fff',3),sock(300,268,8),at(196,284,path('M-12-10h24l5 22h-34z',B)+line('M-6-10q6-12 12 0',B2,3))].map(m=>({m}));
+// Where each mess lies: the middle of its drawing, then where that goes in the picture.
+const LIES={rubbish:[125,273,300,500],bin:[92,242,225,470],clothes:[205,260,400,455],toys:[50,265,235,425],pens:[250,279,480,515],books:[302,264,545,455],cups:[345,277,625,420],floor:[206,266,400,455],cables:[332,264,610,450],bottles:[268,277,500,490],stray:[308,268,480,400],toiletries:[145,274,320,480],extra0:[165,286,330,545],extra1:[262,284,450,550],extra2:[310,280,560,500],extra3:[196,285,250,495]};
+const lie=(k,s)=>{if(!s)return'';const[x,y,X,Y]=LIES[k]||LIES.floor,z=k==='floor'?1.7:1.2;return`<g class="lie" transform="translate(${X} ${Y}) scale(${z}) translate(${-x} ${-y})">${s}</g>`};
 const leaf=(x,y,a,l=17)=>at(x,y,dot(0,-l,7,'#4f9a54',l)+line(`M0 0v${-l*1.6}`,'#3b7a41',1.5),a);
+const madeBed=P=>P.cube(124,178,28,10,-38,-3,'#fff',4)+P.cube(124,178,28,10,3,38,'#fff',4)+P.cube(162,180,132,24,-45,47,'var(--duvet)',4)+P.cube(160,179,16,20,-45,48,'var(--bed)',4)
+ +P.top(179,line('M215-42V44M255-42V44','var(--duvet2)',2))+P.face(49,line('M215 181v20M255 181v20','var(--duvet2)',2))+P.up(196,172,4,teddy(0,0,.75));
+const tidyCushions=P=>P.face(-14,box(128,148,38,36,O,8)+box(238,148,38,36,Y,8))+P.cube(178,172,50,10,-14,16,R,2);
+const WOODY='#94532f';
+// Things people can add, move and remove. cx and fy are the middle and foot of the drawing, w and D its width and depth.
+// up: drawn facing the viewer. small: can stand on things that have a top. wall: hangs on a wall, and cy is its middle.
+// idle: how it looks when no job is linked to it.
 const ITEMS={
-window:{n:'Window',idle:at(34,40,blind(17,14)),d:at(34,40,box(0,0,64,88,C)+box(6,6,52,76,'var(--sky)',1)+dot(45,30,7,'#fff3b8')+line('M32 6v76M6 44h52',C,4))},
-rug:{n:'Rug',y:0,d:dot(204,262,172,'var(--rug2)',34)+dot(204,262,148,'var(--rug)',26)},
-bed:{n:'Bed',y:232,idle:madeBed,d:shade(206,231,112)+box(106,130,14,102,W,5)+box(294,176,12,56,W,4)+box(116,207,182,13,W2,2)+box(118,186,178,24,'var(--bed)',6)+box(118,202,178,8,'var(--bed2)',3)},
-sofa:{n:'Sofa',y:230,idle:cushions,d:shade(206,229,116)+box(108,134,190,60,'#2d7fa6',18)+box(120,172,166,34,B,8)+box(96,156,30,64,'#2d7fa6',13)+box(280,156,30,64,B2,13)+box(122,204,162,14,B2)+box(110,218,10,12,W2,2)+box(286,218,10,12,W2,2)},
-wardrobe:{n:'Wardrobe',y:116,d:box(0,0,76,108,W,4)+box(5,6,31,94,'#94532f',2)+box(40,6,31,94,'#94532f',2)+dot(32,56,2.5,Y)+dot(44,56,2.5,Y)+box(5,108,9,8,W2,1)+box(62,108,9,8,W2,1)},
-drawers:{n:'Drawers',y:222,d:shade(206,222,100)+box(112,128,184,86,W)+[134,172].map(y=>box(120,y,82,32,'#94532f',2)+box(206,y,82,32,'#94532f',2)+dot(161,y+16,3,Y)+dot(247,y+16,3,Y)).join('')+box(118,214,12,8,W2,1)+box(278,214,12,8,W2,1)},
-bedside:{n:'Bedside table',y:44,d:box(0,0,40,38,W,3)+box(4,7,32,12,'#94532f',2)+box(4,22,32,12,'#94532f',2)+dot(20,13,2,Y)+dot(20,28,2,Y)+box(3,38,6,6,W2,1)+box(31,38,6,6,W2,1)+dot(20,-9,9,R)+dot(20,-9,6.5,'#fff')+line('M20-13v4h3','#35152b',1.5)},
-desk:{n:'Desk',y:58,d:box(0,0,96,7,W,2)+box(4,7,6,51,W2,1)+box(62,7,30,51,'#94532f',2)+line('M66 24h22M66 41h22',W2,2)+dot(77,16,2,Y)+dot(77,33,2,Y)+box(14,-22,34,22,'#35152b',2)+box(17,-19,28,16,B,1)},
-chair:{n:'Chair',y:62,d:box(0,0,6,62,W2,2)+box(2,0,5,34,B,2)+box(0,30,34,7,B,3)+box(28,36,5,26,W2,1)},
-coffee:{n:'Coffee table',y:274,d:box(128,238,146,9,W,3)+box(138,246,9,28,W2,2)+box(255,246,9,28,W2,2)},
-tv:{n:'TV',y:220,d:box(322,176,72,44,W)+line('M358 178v40',W2,2)+box(318,128,80,46,'#35152b')+box(323,133,70,36,B2,2)},
-lamp:{n:'Lamp',y:214,d:line('M345 208v-92',W,6)+path('M326 80h38l13 38h-64z',O)+dot(345,209,20,W,5)},
-shelf:{n:'Shelf',d:box(166,80,142,8,W,2)+line('M184 88v9M290 88v9',W,5)},
-toybox:{n:'Toy box',y:230,d:path('M16 190h64v40H16z',O)+box(12,184,72,9,R)+star(48,211,9)},
-bin:{n:'Bin',y:234,d:bin(82,200)},
-basket:{n:'Laundry basket',y:250,d:path('M326 214h42l-5 36h-32z','#c9a987')+dot(347,214,21,'#a98660',3)+line('M330 226h34M331 238h31','#a98660',2)},
-beanbag:{n:'Beanbag',y:40,d:path('M4 34Q-6 18 14 8 22-10 38 0q22 4 26 22 4 18-12 18H14Q6 40 4 34z','#7f55b8')+line('M22 4q-6 14 0 26M40 4q8 12 4 26','#63409a',2)},
-plant:{n:'Plant',y:30,d:leaf(15,4,-50)+leaf(15,4,50)+leaf(15,4,-24,22)+leaf(15,4,24,22)+leaf(15,4,0,25)+path('M0 2h30l-4 28H4z',O)+box(-2,0,34,7,R,2)},
-fish:{n:'Fish tank',y:44,d:box(0,0,64,44,'#8fd0f0',4)+box(0,0,64,7,'#fff',3)+box(0,36,64,8,Y,3)+path('M18 22q8-9 18 0-10 9-18 0zM19 22l-8-6v12z',R)+dot(31,20,1.4,'#35152b')+line('M50 36q-4-7 0-12t0-10','#4f9a54',3)+dot(40,13,2,'#fff')},
-mirror:{n:'Mirror',y:98,d:line('M8 80L2 98M36 80l6 18',W2,5)+dot(22,42,24,W,44)+dot(22,42,19,'#c4e8f5',39)+line('M14 44l14-20M18 56l16-22','#fff',3)},
-guitar:{n:'Guitar',y:88,d:box(15,-8,7,48,W2,2)+box(13,-16,11,12,W2,2)+dot(18,46,14,O,13)+dot(18,68,20,O,20)+dot(18,54,6,W2)+box(10,72,17,4,W2,1)+line('M18 0v72',C,1)},
-football:{n:'Football',y:13,d:dot(0,0,13,'#8d9aa6')+dot(0,0,12,'#fff')+path('M0-5l5 4-2 6h-6l-2-6z','#35152b')+line('M0-5v-7M5-1l7-3M3 5l4 6M-3 5l-4 6M-5-1l-7-3','#35152b',1.5)},
-teddy:{n:'Teddy',y:18,d:teddy(0,0)},
-cat:{n:'Cat',y:24,d:line('M12 20q16 2 13-12','#6b5a66',5)+dot(0,10,13,'#6b5a66',14)+path('M-11-8l1-14 7 6h6l7-6 1 14z','#6b5a66')+dot(0,-7,11,'#6b5a66',9)+dot(-4,-8,1.8,Y)+dot(4,-8,1.8,Y)+dot(0,-4,1.5,O)+dot(0,13,6,'#d3c4cc',9)},
-picture:{n:'Picture',d:box(172,36,76,54,W,2)+box(178,42,64,42,C,1)+path('M178 84l20-26 14 16 10-10 20 20z',R)},
-clock:{n:'Clock',d:dot(0,0,19,'#35152b')+dot(0,0,15,'#fff')+line('M0-9v9l6 4','#35152b',2.5)},
-bunting:{n:'Bunting',d:line('M0 0q60 26 120 0','#fff',2)+[[6,3,R],[26,9,Y],[48,12,B],[70,12,O],[92,8,'#7f55b8'],[110,3,'#7cc36a']].map(([x,y,c])=>path(`M${x-8} ${y}h16l-8 17z`,c)).join('')},
-lights:{n:'Fairy lights',d:line('M0 0q30 20 60 2t60 0','#35152b',1.5)+[[6,5],[20,11],[36,13],[52,8],[68,-1],[84,-7],[102,-6],[116,-1]].map(([x,y])=>dot(x,y+4,7,'#fff3b8')+dot(x,y+4,4,Y)).join('')}};
+window:{n:'Window',wall:1,cx:66,cy:84,w:78,H:100,z:0,idle:at(34,40,blind(17,14)),g:(P,h)=>P.face(0,box(34,40,64,88,C)+box(40,46,52,76,'var(--sky)',1)+dot(79,70,7,'#fff3b8')+line('M66 46v76M40 84h52',C,4))+h},
+rug:{n:'Rug',cx:204,fy:262,w:200,D:200,g:P=>P.top(262,dot(204,0,100,'var(--rug2)')+dot(204,0,84,'var(--rug)'))},
+bed:{n:'Bed',cx:206,fy:232,w:200,D:96,top:52,idle:madeBed,g:(P,h)=>P.cube(106,134,14,98,-47,47,W)+P.cube(120,206,174,14,-44,44,W2)+P.cube(120,187,174,20,-43,43,'var(--bed)',3)+h+P.cube(294,182,12,50,-47,47,W)},
+sofa:{n:'Sofa',cx:204,fy:230,w:216,D:84,top:48,idle:tidyCushions,g:(P,h)=>P.cube(106,222,10,8,26,36,W2)+P.cube(292,222,10,8,26,36,W2)+P.cube(102,140,204,82,-40,-20,'#2d7fa6',5)+P.cube(98,166,22,56,-40,40,'#2d7fa6',5)+P.cube(118,198,174,24,-22,36,B2)+P.cube(120,182,170,18,-20,40,B,4)+h+P.cube(290,166,22,56,-40,40,'#2d7fa6',5)},
+wardrobe:{n:'Wardrobe',cx:38,fy:116,w:76,D:46,g:P=>P.cube(0,0,76,116,-23,23,W)+P.face(23,box(5,6,31,98,WOODY,2)+box(40,6,31,98,WOODY,2)+dot(32,56,2.5,Y)+dot(44,56,2.5,Y))},
+drawers:{n:'Drawers',cx:204,fy:222,w:184,D:52,top:94,g:P=>P.cube(112,128,184,94,-26,26,W)+P.face(26,[134,174].map(y=>box(120,y,82,34,WOODY,2)+box(206,y,82,34,WOODY,2)+dot(161,y+17,3,Y)+dot(247,y+17,3,Y)).join(''))},
+bedside:{n:'Bedside table',cx:20,fy:44,w:40,D:36,g:P=>P.cube(0,0,40,44,-18,18,W)+P.face(18,box(4,5,32,15,WOODY,2)+box(4,24,32,15,WOODY,2)+dot(20,12,2,Y)+dot(20,31,2,Y))+P.up(20,-2,0,dot(0,-9,9,R)+dot(0,-9,6.5,'#fff')+line('M0-13v4h3','#35152b',1.5))},
+desk:{n:'Desk',cx:48,fy:58,w:96,D:50,top:58,g:P=>P.cube(4,7,6,51,-22,-16,W2)+P.cube(4,7,6,51,16,22,W2)+P.cube(60,7,32,51,-20,20,WOODY)+P.face(20,line('M64 24h24M64 41h24',W2,2)+dot(76,16,2,Y)+dot(76,33,2,Y))+P.cube(0,0,96,7,-25,25,W)+P.cube(24,-3,14,3,-14,-4,'#35152b')+P.cube(12,-28,40,26,-11,-8,'#35152b')+P.face(-8,box(15,-25,34,19,B,1))},
+chair:{n:'Chair',cx:17,fy:62,w:36,D:34,g:P=>P.cube(0,36,5,26,-16,-11,W2)+P.cube(30,36,5,26,-16,-11,W2)+P.cube(0,0,5,36,-16,16,B,3)+P.cube(0,36,5,26,11,16,W2)+P.cube(30,36,5,26,11,16,W2)+P.cube(0,30,36,7,-16,16,B,3)},
+coffee:{n:'Coffee table',cx:201,fy:274,w:146,D:60,top:36,g:(P,h)=>P.cube(134,246,8,28,-26,-18,W2)+P.cube(260,246,8,28,-26,-18,W2)+P.cube(134,246,8,28,18,26,W2)+P.cube(260,246,8,28,18,26,W2)+P.cube(128,238,146,9,-30,30,W)+h},
+tv:{n:'TV',cx:358,fy:220,w:80,D:38,z:3,g:(P,h)=>P.cube(322,176,72,44,-19,19,W)+P.face(19,line('M358 180v36',W2,2))+P.cube(346,172,24,4,-8,8,'#35152b')+P.cube(318,124,80,49,-3,2,'#35152b')+P.face(3,box(323,129,70,38,B2,2)+path('M330 160l22-28h10l-22 28z','#fff','opacity=".14"'))+h},
+lamp:{n:'Lamp',up:1,cx:345,fy:212,w:42,D:42,g:P=>P.face(0,line('M345 208v-92',W,6)+path('M326 80h38l13 38h-64z',O)+dot(345,118,32,'#fff3b8',5)+dot(345,209,20,W,6))},
+shelf:{n:'Shelf',wall:1,cx:237,cy:84,w:142,H:20,z:13,g:(P,h)=>P.cube(182,88,6,9,0,16,W)+P.cube(287,88,6,9,0,16,W)+P.cube(166,80,142,8,0,26,W)+h},
+toybox:{n:'Toy box',cx:48,fy:230,w:68,D:40,g:(P,h)=>P.cube(16,190,64,40,-18,18,O)+P.top(190,box(19,-15,58,30,W2,1))+P.face(18,box(14,187,68,8,R,2)+star(48,212,9))+h},
+bin:{n:'Bin',up:1,cx:96,fy:234,w:30,D:30,g:(P,h)=>P.face(0,bin(82,200))+h},
+basket:{n:'Laundry basket',up:1,cx:347,fy:250,w:42,D:38,g:(P,h)=>P.face(0,path('M326 214h42l-5 36h-32z','#c9a987')+dot(347,214,21,'#a98660',4)+line('M330 226h34M331 238h31','#a98660',2))+h},
+beanbag:{n:'Beanbag',up:1,cx:30,fy:40,w:60,D:52,g:P=>P.face(0,path('M4 34Q-6 18 14 8 22-10 38 0q22 4 26 22 4 18-12 18H14Q6 40 4 34z','#7f55b8')+line('M22 4q-6 14 0 26M40 4q8 12 4 26','#63409a',2))},
+plant:{n:'Plant',up:1,small:1,cx:15,fy:30,w:28,D:28,g:P=>P.face(0,leaf(15,4,-50)+leaf(15,4,50)+leaf(15,4,-24,22)+leaf(15,4,24,22)+leaf(15,4,0,25)+path('M0 2h30l-4 28H4z',O)+box(-2,0,34,7,R,2))},
+fish:{n:'Fish tank',small:1,cx:32,fy:44,w:64,D:28,g:P=>P.cube(0,0,64,44,-14,14,'#8fd0f0')+P.face(14,box(0,0,64,6,'#fff',2)+box(0,36,64,8,Y,1)+path('M18 22q8-9 18 0-10 9-18 0zM19 22l-8-6v12z',R)+dot(31,20,1.4,'#35152b')+line('M50 36q-4-7 0-12t0-10','#4f9a54',3)+dot(40,13,2,'#fff'))},
+mirror:{n:'Mirror',cx:22,fy:98,w:44,D:20,g:P=>P.cube(8,80,4,18,-9,-5,W2)+P.cube(32,80,4,18,-9,-5,W2)+P.face(-2,dot(22,48,24,W2,46))+P.face(2,dot(22,48,24,W,46)+dot(22,48,19,'#c4e8f5',41)+line('M14 50l14-20M18 62l16-22','#fff',3))},
+guitar:{n:'Guitar',up:1,cx:18,fy:88,w:36,D:20,g:P=>P.face(0,box(15,-8,7,48,W2,2)+box(13,-16,11,12,W2,2)+dot(18,46,14,O,13)+dot(18,68,20,O,20)+dot(18,54,6,W2)+box(10,72,17,4,W2,1)+line('M18 0v72',C,1))},
+football:{n:'Football',up:1,small:1,cx:0,fy:13,w:22,D:22,g:P=>P.face(0,dot(0,0,13,'#8d9aa6')+dot(0,0,12,'#fff')+path('M0-5l5 4-2 6h-6l-2-6z','#35152b')+line('M0-5v-7M5-1l7-3M3 5l4 6M-3 5l-4 6M-5-1l-7-3','#35152b',1.5))},
+teddy:{n:'Teddy',up:1,small:1,cx:0,fy:18,w:30,D:24,g:P=>P.face(0,teddy(0,0))},
+cat:{n:'Cat',up:1,small:1,cx:3,fy:24,w:32,D:24,g:P=>P.face(0,line('M12 20q16 2 13-12','#6b5a66',5)+dot(0,10,13,'#6b5a66',14)+path('M-11-8l1-14 7 6h6l7-6 1 14z','#6b5a66')+dot(0,-7,11,'#6b5a66',9)+dot(-4,-8,1.8,Y)+dot(4,-8,1.8,Y)+dot(0,-4,1.5,O)+dot(0,13,6,'#d3c4cc',9))},
+picture:{n:'Picture',wall:1,cx:210,cy:63,w:76,H:54,g:P=>P.cube(172,36,76,54,0,4,W)+P.face(4,box(178,42,64,42,C,1)+path('M178 84l20-26 14 16 10-10 20 20z',R))},
+clock:{n:'Clock',wall:1,cx:0,cy:0,w:38,H:38,g:P=>P.face(0,dot(0,0,19,'#35152b'))+P.face(4,dot(0,0,19,'#35152b')+dot(0,0,15,'#fff')+line('M0-9v9l6 4','#35152b',2.5))},
+bunting:{n:'Bunting',wall:1,cx:60,cy:12,w:122,H:32,g:P=>P.face(2,line('M0 0q60 26 120 0','#fff',2)+[[6,3,R],[26,9,Y],[48,12,B],[70,12,O],[92,8,'#7f55b8'],[110,3,'#7cc36a']].map(([x,y,c])=>path(`M${x-8} ${y}h16l-8 17z`,c)).join(''))},
+lights:{n:'Fairy lights',wall:1,cx:60,cy:6,w:122,H:30,g:P=>P.face(2,line('M0 0q30 20 60 2t60 0','#35152b',1.5)+[[6,5],[20,11],[36,13],[52,8],[68,-1],[84,-7],[102,-6],[116,-1]].map(([x,y])=>dot(x,y+4,7,'#fff3b8')+dot(x,y+4,4,Y)).join(''))},
+units:{n:'Kitchen units',cx:205,fy:230,w:238,D:58,g:(P,h)=>P.cube(92,154,228,76,-27,25,C)+P.face(25,[164,292].map((x,i)=>box(x,162,i?24:62,62,'#f0dcc6')).join('')+box(188,168,14,4,W,2)+box(98,160,60,66,'#35152b')+box(106,176,44,36,'#6b4a5f')+[110,122,134,146].map(x=>dot(x,168,3,G)).join('')+box(240,184,42,40,'#f0dcc6'))+P.cube(86,142,238,12,-29,29,W)+P.face(29,box(232,144,54,34,'#fff',5))+P.top(142,box(102,-20,50,40,'#35152b',3)+dot(115,-8,7,G)+dot(139,-8,7,G)+dot(115,9,7,G)+dot(139,9,7,G)+box(234,-20,50,40,'#fff',5)+box(239,-15,40,30,G2,4))+P.up(259,142,-24,line('M0 0v-26h14v6',G,7))+h},
+fridge:{n:'Fridge',cx:360,fy:230,w:68,D:56,g:(P,h)=>P.cube(326,84,68,146,-28,28,G2,3)+P.face(28,line('M328 132h64','#aab6c0',3)+line('M336 104v18M336 142v26','#6f7c88',5))+h},
+bath:{n:'Bath',cx:205,fy:228,w:226,D:84,g:(P,h)=>P.cube(112,212,14,16,24,34,G)+P.cube(282,212,14,16,24,34,G)+P.cube(102,162,208,52,-37,37,'#fff',8)+P.cube(94,154,222,9,-42,42,'#e3e9ee',5)+P.top(154,box(106,-32,198,64,'#9fdcf5',26))+P.up(304,154,-10,line('M0 0v-30h-16v6',G,7))+h},
+basin:{n:'Sink',cx:63,fy:230,w:66,D:46,g:(P,h)=>P.cube(54,166,18,64,-10,10,'#e3e9ee')+P.cube(30,150,66,18,-22,22,'#fff',5)+P.top(150,dot(63,2,25,'#cfe3ee',16))+P.up(63,150,-17,line('M0 0v-16h8v5',G,5))+h},
+toilet:{n:'Toilet',cx:360,fy:230,w:50,D:66,g:(P,h)=>P.cube(338,126,44,46,-32,-14,'#fff',3)+P.cube(335,120,50,7,-33,-12,'#e3e9ee',3)+P.cube(347,196,26,34,-20,16,'#fff',3)+P.cube(338,178,44,20,-16,30,'#fff',7)+P.cube(336,171,48,7,-16,32,'#e3e9ee',5)+h},
+bmirror:{n:'Wall mirror',wall:1,cx:63,cy:82,w:58,H:84,z:3,g:(P,h)=>P.cube(34,40,58,84,0,3,G,3)+P.face(3,box(39,45,48,74,'var(--sky)',7))+h},
+rail:{n:'Towel rail',wall:1,cx:289,cy:84,w:58,H:50,z:8,g:(P,h)=>P.face(8,line('M262 62h54',G,5))+h}};
 // Which drawn colours change when an item is recoloured: m the main one, d darker, l lighter.
-const WOOD={[W]:'m',[W2]:'d','#94532f':'l'};
+const WOOD={[W]:'m',[W2]:'d',[WOODY]:'l'},PORCELAIN={'#fff':'m','#e3e9ee':'l'};
 const TINT={window:{'var(--curtain)':'m','var(--curtain2)':'d'},rug:{'var(--rug)':'m','var(--rug2)':'d'},bed:{'var(--duvet)':'m','var(--duvet2)':'d'},
 sofa:{'#2d7fa6':'m',[B]:'l',[B2]:'d'},wardrobe:WOOD,drawers:WOOD,bedside:WOOD,desk:WOOD,coffee:WOOD,tv:WOOD,shelf:WOOD,mirror:WOOD,picture:WOOD,chair:{[B]:'m'},lamp:{[O]:'m'},
 toybox:{[O]:'m',[R]:'d'},bin:{[G]:'m','#6f7c88':'d'},basket:{'#c9a987':'m','#a98660':'d'},beanbag:{'#7f55b8':'m','#63409a':'d'},plant:{[O]:'m',[R]:'d'},fish:{[R]:'m'},guitar:{[O]:'m'},
-football:{'#fff':'m'},teddy:{'#a8673a':'m','#e0b184':'l'},cat:{'#6b5a66':'m','#d3c4cc':'l'},clock:{'#35152b':'m'},bunting:{[R]:'m',[Y]:'l',[B]:'m',[O]:'l','#7f55b8':'m','#7cc36a':'l'},lights:{'#fff3b8':'l',[Y]:'m'}};
+football:{'#fff':'m'},teddy:{'#a8673a':'m','#e0b184':'l'},cat:{'#6b5a66':'m','#d3c4cc':'l'},clock:{'#35152b':'m'},bunting:{[R]:'m',[Y]:'l',[B]:'m',[O]:'l','#7f55b8':'m','#7cc36a':'l'},lights:{'#fff3b8':'l',[Y]:'m'},
+units:{'#f0dcc6':'m',[C]:'l'},fridge:{[G2]:'m'},bath:PORCELAIN,basin:PORCELAIN,toilet:PORCELAIN,bmirror:{[G]:'m'},rail:{[G]:'m'}};
 const HEX=/^#[0-9a-f]{6}$/i,mix=(c,to,n)=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*n+parseInt(to.slice(i,i+2),16)*(1-n)).toString(16).padStart(2,'0')).join('');
 function tint(i,s){
  if(!s||!HEX.test(i.c))return s||'';const m={m:i.c,d:mix(i.c,'#35152b',.74),l:mix(i.c,'#ffffff',.6)},T=TINT[i.k];
@@ -187,41 +232,89 @@ function tint(i,s){
 }
 // Things drawn on these items repeat part of the item, so they take its colour too.
 const WHOLE=['window','bed','toybox','bin'];
-// What each room starts with. Extra numbers move an item from where it is drawn.
-const START={bedroom:['window','rug','shelf','bed','lamp','toybox','bin','basket'],living:['window','rug','picture','sofa','tv','bin','coffee'],kitchen:['window','rug',['bin',-34,-2]],bathroom:[['window',124,-12],'rug',['bin',-80,4]],other:['window','rug','shelf','drawers','lamp']};
-const itemsOf=r=>(r.items||(START[r.kind]||START.other).map(s=>{const [k,x=0,y=0]=[].concat(s);return{id:k,k,x,y}})).filter(i=>ITEMS[i.k]);
+// What each room starts with: item, side it faces from, then a and b on the floor, or t and h on a wall.
+const START={
+bedroom:[['window','l',215,150],['shelf','r',150,180],['rug','r',265,250],['bed','r',60,128],['lamp','r',32,290],['toybox','l',215,30],['bin','l',295,26],['basket','r',32,380]],
+living:[['window','l',130,150],['picture','r',200,185],['rug','r',200,210],['sofa','r',54,205],['tv','l',290,28],['coffee','r',185,205],['bin','l',385,26]],
+kitchen:[['window','l',190,150],['rug','r',240,235],['fridge','r',36,46],['units','r',37,236],['bin','l',320,26]],
+bathroom:[['window','r',150,165],['rail','l',215,165],['bmirror','r',275,150],['rug','r',260,250],['bath','l',185,53],['toilet','r',42,150],['basin','r',30,275],['bin','r',26,370]],
+other:[['window','l',190,150],['shelf','r',160,185],['rug','r',250,250],['drawers','r',33,160],['lamp','r',32,330]]};
+const make=([k,f,a,b],n)=>ITEMS[k].wall?{id:n,k,f,t:a,h:b}:{id:n,k,f,a,b};
+const itemsOf=r=>(r.items||(START[r.kind]||START.other).map(s=>make(s,s[0]))).filter(i=>ITEMS[i.k]);
+const clamp=(v,lo,hi)=>lo>hi?(lo+hi)/2:Math.round(Math.min(hi,Math.max(lo,v)));
+// Half the floor an item takes up, along a and b
+const foot=i=>{const{w,D}=ITEMS[i.k];return(i.f==='l'?[w,D]:[D,w]).map(n=>n*S3/2)};
+function keepIn(i){
+ const d=ITEMS[i.k];if(d.wall){i.t=clamp(+i.t||0,d.w*S3/2,ROOM-d.w*S3/2);i.h=clamp(+i.h||0,d.H*S3/2+6,TALL-d.H*S3/2-4)}
+ else{const[p,q]=foot(i);i.a=clamp(+i.a||0,p,ROOM-p);i.b=clamp(+i.b||0,q,ROOM-q)}return i;
+}
+const meet=(i,j,gap=0)=>{const[p,q]=foot(i),[s,t]=foot(j);return Math.abs(i.a-j.a)<p+s+gap&&Math.abs(i.b-j.b)<q+t+gap};
+const solid=i=>!ITEMS[i.k].wall&&i.k!=='rug';
+const wallMeet=(i,j)=>i.f===j.f&&Math.abs(i.t-j.t)<(ITEMS[i.k].w+ITEMS[j.k].w)*S3/2&&Math.abs(i.h-j.h)<(ITEMS[i.k].H+ITEMS[j.k].H)*S3/2;
+// The nearest place to where i is that nothing else is using
+function settle(i,L){
+ keepIn(i);if(i.k==='rug')return i;const wall=ITEMS[i.k].wall,rest=L.filter(j=>j!==i&&(wall?ITEMS[j.k].wall:solid(j))),hit=c=>rest.some(j=>wall?wallMeet(c,j):meet(c,j,2));
+ if(!hit(i))return i;let best=null,far=1e9;
+ for(const f of [i.f,i.f==='l'?'r':'l'])for(let p=0;p<=ROOM;p+=15)for(let q=0;q<=ROOM;q+=15){
+  const c=keepIn(wall?{...i,f,t:p,h:q}:{...i,f,a:p,b:q}),[x,y]=where(i),[u,v]=where(c),d=Math.hypot(x-u,y-v)+(f===i.f?0:60);
+  if(d<far&&!hit(c)){best=c;far=d}}
+ return best?Object.assign(i,best):i;
+}
+// Small things stand on top of whatever furniture is under them
+const under=(i,L)=>ITEMS[i.k].small?L.filter(j=>ITEMS[j.k].top&&Math.abs(i.a-j.a)<=foot(j)[0]&&Math.abs(i.b-j.b)<=foot(j)[1]).sort((x,y)=>ITEMS[y.k].top-ITEMS[x.k].top)[0]:null;
+function where(i,L=[]){
+ if(ITEMS[i.k].wall)return i.f==='l'?spotAt(i.t,0,i.h):spotAt(0,i.t,i.h);
+ const j=under(i,L);return spotAt(i.a,i.b,j?ITEMS[j.k].top*S3:0);
+}
+function goTo(i,x,y,L){
+ const d=ITEMS[i.k];
+ if(d.wall){i.f=x<OX?'l':'r';i.t=Math.abs(x-OX)/K;i.h=OY+Q*i.t-y;return keepIn(i)}
+ if(d.small)for(const j of L.filter(j=>ITEMS[j.k].top).sort((p,q)=>q.a+q.b-p.a-p.b)){const[a,b]=floorAt(x,y+ITEMS[j.k].top*S3),[p,q]=foot(j);if(Math.abs(a-j.a)<=p&&Math.abs(b-j.b)<=q){i.a=Math.round(a);i.b=Math.round(b);return i}}
+ [i.a,i.b]=floorAt(x,y);return keepIn(i);
+}
+// Back to front, so nearer things cover what is behind them
+function inOrder(L){
+ const wall=L.filter(i=>ITEMS[i.k].wall),rugs=L.filter(i=>i.k==='rug'),rest=L.filter(solid).sort((x,y)=>x.a+x.b-y.a-y.b),out=[];
+ const behind=(x,y)=>{const u=under(x,L),v=under(y,L);if(v===x)return true;if(u===y)return false;const[p,q]=foot(x),[s,t]=foot(y);
+  const A=x.a+p<=y.a-s+1,B2=x.b+q<=y.b-t+1,A2=y.a+s<=x.a-p+1,C2=y.b+t<=x.b-q+1;
+  if((A||B2)&&!(A2||C2))return true;if((A2||C2)&&!(A||B2))return false;return null};
+ while(rest.length){let n=rest.findIndex(i=>!rest.some(j=>j!==i&&behind(j,i)));if(n<0)n=0;out.push(...rest.splice(n,1))}
+ return[...wall,...rugs,...out];
+}
+function model(i,hosted=''){
+ const d=ITEMS[i.k],P=pen3(d.cx,d.wall?d.cy:d.fy,d.up);
+ const shadow=d.wall||i.k==='rug'?'':d.up?`<ellipse rx="${d.w*.62}" ry="${d.w*.26}" cy="-1" fill="black" opacity=".2"/>`:P.top(d.fy,`<rect x="${d.cx-d.w/2-4}" y="${-d.D/2-4}" width="${d.w+8}" height="${d.D+10}" rx="8" fill="black" opacity=".2"/>`);
+ return shadow+d.g(P,typeof hosted==='function'?hosted(P,d):hosted);
+}
+const onItem=(P,d,s)=>!s?'':typeof s==='function'?s(P):P.face(d.z??(d.D||0)/2,s);
 const SCENE={
-bedroom:{b:'',art:{bed:{h:'bed',
- hm:at(136,190,box(-24,-12,48,24,'#fff',11),-32)+line('M160 192q8 6 6 12M176 190q-4 6 2 12','var(--bed2)',2.5)+path('M192 206q-12-10-3-22 2-20 25-18 9-20 34-11 17-13 32 3 21 2 19 24l5 34q3 17-12 21-12 7-20-3-13 5-18-8 1-14-11-15-13 8-24-2-13 8-27-3z','var(--duvet)')+line('M212 172q12 12 6 28M246 160q-6 18 8 32M276 168q-10 14-2 30M284 210q6 10 2 20','var(--duvet2)',3.5),
- ht:madeBed}}},
-living:{b:'',art:{
- cushions:{h:'sofa',hm:at(116,232,box(0,0,36,32,O,8),-28)+at(196,148,box(0,0,36,34,Y,8),35)+path('M232 170q24-14 46 4l8 40q-14 10-22-2-10 14-20 0-12 6-14-8z',R)+line('M246 176q6 14 0 30M264 176q-2 14 4 28',R2,3),ht:cushions},
- table:{h:'coffee',hm:dot(218,238,24,SLIME,4)+path('M206 238h12v14q-6 6-6 0t-6-3z',SLIME)+dot(168,238,8,MUD,2),ht:star(238,234)},
- dust:{h:'tv',hm:web(396,130)+dot(340,175,13,G2,3)+dot(376,127,12,G2,3),ht:star(384,140)},
- cups:{h:'coffee',hm:cup(150,217,'#fff')+dot(192,237,16,'#fff',4)+dot(192,236,9,G2,2)},
- stray:{m:at(-98,-1,COMMON.stray.m)},
- cables:{m:at(18,-16,COMMON.cables.m)},
- books:{m:at(-4,8,COMMON.books.m),h:'coffee',ht:box(144,229,34,8,R,2)+box(147,222,30,7,C,2)+box(145,214,32,8,B,2)}}},
-kitchen:{b:shade(206,229,116)+box(166,84,142,7,W,2)+box(326,84,68,146,G2,8)+line('M328 132h64','#aab6c0',3)+line('M336 108v14M336 142v26','#6f7c88',5)+box(92,150,228,80,C)+box(86,142,238,12,W)+[164,292].map((x,i)=>box(x,162,i?24:62,62,'#f0dcc6')).join('')+box(188,168,14,4,W,2)+box(98,160,60,66,'#35152b')+box(106,176,44,36,'#6b4a5f')+[110,122,134,146].map(x=>dot(x,168,3,G)).join('')+box(102,138,52,5,'#35152b',2)+box(256,104,9,40,G)+box(238,104,27,7,G)+box(232,146,54,34,'#fff',5)+box(240,184,42,40,'#f0dcc6'),art:{
- dishes:{m:box(174,136,46,6,G,2)+[182,192,202,212].map(x=>dot(x,122,4,'#fff',15)).join(''),t:[78,73,68].map(y=>plate(198,y,'#fff')).join('')+cup(226,62,'#fff')},
- washup:{m:[138,132,126,120].map((y,i)=>plate(248+(i%2?4:-3),y,i%2?'#fff':B)).join('')+dot(256,136,4,MUD,2)+dot(244,124,4,SLIME,2)+cup(276,121,O)},
- fridge:{m:path('M326 214h30q2 12-6 12 0 14-8 12t-6-10q-8 6-10-2z',SLIME)+line('M352 78q-8-8 0-16t0-16M370 78q-8-8 0-16t0-16',SLIME,4)+dot(364,152,8,SLIME)+dot(374,162,5,SLIME),t:star(376,104)+box(354,146,20,20,Y,2)},
- worktop:{m:box(288,104,24,38,R,2)+box(292,112,16,12,Y,2)+path('M314 142v-20l5-8 5 8v20z','#fff')+box(160,128,14,14,O,3)+box(162,123,10,5,W,1)},
- spill:{m:path('M186 140h44q2 6-5 6v16q-5 8-9 0v-10q-5-4-8 0v20q-5 8-9 0v-24q-14 0-13-8z',SLIME),t:star(210,148,7)},
- hob:{m:path('M110 138h34v-24h-34z',R)+box(105,110,44,6,R2,2)+path('M108 114h40v8q-4 7-7 0-4 16-9 2-3 34-9 34t-5-36q-6 8-10 0z',Y),t:path('M112 138q0-28 17-28t17 28z',B)+line('M116 114q13-20 26 0',B2,4)+star(150,180,7)},
- sink:{m:path('M234 152h50q-2 12-8 8-4 14-9 2-6 12-12 0-6 8-10 0-9 6-11-10z',MUD)+dot(260,126,6,MUD,3),t:star(276,164)},
+bedroom:{art:{bed:{h:'bed',ht:madeBed,
+ hm:P=>P.top(187,line('M150-20q12 20 2 44M172-30q-8 20 4 40','var(--bed2)',2.5))+P.up(140,176,-20,at(0,0,box(-22,-11,44,22,'#fff',10),-18))+P.up(236,196,8,at(-230,-196,path('M178 196q-8-14 2-24 4-20 26-17 10-18 34-9 18-12 31 4 21 3 18 24l5 30q4 22-12 26-12 7-20-4-13 5-18-8 0-12-12-14-13 8-24-1-14 6-30-7z','var(--duvet)')+line('M208 166q12 12 6 26M242 156q-6 18 8 32M270 168q-10 14-2 30M278 206q6 10 2 20','var(--duvet2)',3.5)))+P.up(150,232,74,at(0,0,box(-22,-11,44,22,'#fff',10),14))}}},
+living:{art:{
+ cushions:{h:'sofa',ht:tidyCushions,hm:P=>P.face(-12,at(190,150,box(0,0,36,34,Y,8),32))+P.up(262,186,16,at(-254,-196,path('M230 176q24-16 48 2l8 40q-14 10-22-2-10 14-20 0-12 6-16-8z',R)+line('M246 180q6 14 0 30M264 180q-2 14 4 28',R2,3)))+P.up(150,226,62,box(-18,-16,36,32,O,8))},
+ table:{h:'coffee',hm:P=>P.top(238,dot(214,4,24,SLIME,14)+dot(160,-10,9,MUD,7))+P.face(30,path('M206 238h12v14q-6 6-6 0t-6-3z',SLIME)),ht:P=>P.up(240,234,0,star(0,0))},
+ dust:{h:'tv',hm:web(396,126)+dot(340,172,13,G2,3)+dot(376,125,12,G2,3),ht:star(384,138)},
+ cups:{h:'coffee',hm:P=>P.up(146,238,0,cup(-10,-19,'#fff'))+P.up(182,238,12,dot(0,0,15,'#fff',6)+dot(0,-1,8,G2,3))},
+ books:{h:'coffee',m:COMMON.books.m,ht:P=>P.cube(142,230,34,8,-14,14,R)+P.cube(145,223,30,7,-12,12,C)+P.cube(143,215,32,8,-13,13,B)}}},
+kitchen:{art:{
+ dishes:{h:'units',hm:P=>P.up(194,142,0,box(-24,-6,48,6,G,2)+[-16,-6,4,14].map(x=>dot(x,-18,4,'#fff',15)).join('')),ht:P=>P.up(190,140,0,[0,-5,-10,-15].map(y=>dot(0,y,18,'#c9d3dc',6)+dot(0,y-2,18,'#fff',6)).join(''))},
+ washup:{h:'units',hm:P=>P.up(256,140,2,[0,-6,-12,-18].map((y,i)=>dot(i%2?4:-3,y,17,i%2?'#fff':B,6)).join('')+dot(3,-21,5,MUD,2)+cup(12,-20,O))},
+ fridge:{h:'fridge',hm:path('M326 210h30q2 12-6 12 0 14-8 8t-6-6q-8 6-10-2z',SLIME)+line('M352 78q-8-8 0-16t0-16M370 78q-8-8 0-16t0-16',SLIME,4)+dot(364,152,8,SLIME)+dot(374,162,5,SLIME),ht:star(376,104)+box(354,146,20,20,Y,2)},
+ worktop:{h:'units',hm:P=>P.up(168,142,-6,box(-8,-14,15,14,O,3)+box(-6,-19,11,5,W,1))+P.up(306,142,0,box(-14,-38,24,38,R,2)+box(-10,-30,16,12,Y,2)+path('M12 0v-20l5-8 5 8v20z','#fff'))},
+ spill:{h:'units',hm:P=>P.top(142,dot(208,16,24,SLIME,12))+P.face(29,path('M188 142h40q2 4-4 4v16q-5 8-9 0v-10q-5-4-8 0v20q-5 8-9 0v-24q-10 0-10-6z',SLIME)),ht:P=>P.up(214,138,14,star(0,0,7))},
+ hob:{h:'units',hm:P=>P.up(127,142,6,path('M-17 0h34v-24h-34z',R)+box(-22,-28,44,6,R2,2)+path('M-19-24h40v8q-4 7-7 0-4 16-9 2-3 30-9 30t-5-32q-6 8-10 0z',Y)),ht:P=>P.up(127,142,0,path('M-17 0q0-28 17-28t17 28z',B)+line('M-13-24q13-20 26 0',B2,4))+P.face(25,star(150,182,7))},
+ sink:{h:'units',hm:P=>P.top(142,dot(259,0,16,MUD,11))+P.face(30,path('M234 150h50q-2 12-8 8-4 14-9 2-6 12-12 0-6 8-10 0-9 6-11-10z',MUD)),ht:P=>P.face(30,star(278,162))},
  floor:{m:COMMON.floor.m+path('M150 262q14-10 34 0t30 2q8 12-20 14t-44-16z',B,'opacity=".7"')+[[100,274],[122,264],[240,278],[262,268]].map(([x,y])=>at(x,y,dot(0,0,8,MUD,4)+dot(11,-1,3,MUD,3),-20)).join(''),t:COMMON.floor.t}}},
-bathroom:{b:shade(206,229,116)+line('M262 62h54',G,5)+box(100,156,210,56,'#fff',26)+box(92,152,226,12,'#e3e9ee',6)+box(120,192,170,20,G2,10)+box(122,210,14,18,G)+box(274,210,14,18,G)+box(290,112,8,40,G)+box(268,110,30,8,G)+box(34,40,58,84,G,10)+box(39,45,48,74,'var(--sky)',7)+box(54,164,18,66,'#e3e9ee')+path('M28 150h70q0 24-24 24H52q-24 0-24-24z','#fff')+box(60,134,6,17,G,2)+box(60,133,16,5,G,2)+box(338,122,48,44,'#fff',6)+box(334,118,56,8,'#e3e9ee',3)+path('M326 172h64q0 26-20 32v28h-26v-28q-18-6-18-32z','#fff')+box(322,164,72,10,'#e3e9ee',5),art:{
- clothes:{h:'basket',m:COMMON.clothes.m.replace(sock(158,262,-20),''),ht:COMMON.clothes.ht},
- bottles:COMMON.bottles,
- toiletries:{m:at(146,284,box(0,-5,30,10,'#fff',3)+box(30,-4,6,8,R,1),-8)+at(112,262,box(0,0,14,22,Y,4)+box(4,-6,6,6,R,1),-60)+at(112,276,box(0,0,34,4,B,2)+box(24,-5,10,6,'#fff',1),10),t:box(112,130,13,22,Y)+box(115,124,7,6,R,1)+box(129,126,12,26,O)+box(132,120,6,6,C,1)+box(145,134,14,18,B)},
- mirror:{m:line('M44 62q12-12 22 0t18-4M46 90q14 10 20-2t18 6','#fff',6)+dot(56,106,7,G)+dot(74,76,5,G),t:line('M50 78l18-22M54 92l26-32','#fff',4)+star(82,52)},
- sink:{m:path('M30 152h66q-3 12-9 8-4 14-10 2-8 14-14 0-6 10-12 0-14 8-21-10z',SLIME),t:star(90,150)},
- bath:{m:path('M102 164h206v10q-10 14-18 2-10 18-22 2-12 12-22 0-14 22-28 0-10 14-22 2-14 14-26-2-12 14-24 0-12 12-22 0-14 4-22-14z',MUD,'opacity=".75"'),t:[130,146,164,180,198,214].map((x,i)=>dot(x,150-i%2*5,10,'#eef8fc')).join('')+at(236,142,dot(0,0,14,'#fff',9)+dot(9,-12,8,'#fff')+path('M16-13l9 2-9 3z',R)+dot(11,-14,1.5,'#35152b'))+star(290,178)},
- toilet:{m:path('M328 174h60q-2 14-8 10-5 14-11 0-6 12-12 0-6 16-12 2-12 6-17-12z',SLIME)+dot(362,146,6,SLIME)+line('M350 112q-8-8 0-16M368 112q-8-8 0-16',SLIME,3),t:star(384,176)},
- towels:{m:path('M270 60h14l10 52-10 8-8-12-8 4z',O),t:box(266,60,20,46,O,2)+box(291,60,20,46,B,2)+line('M266 97h20M291 97h20','#fff',3)},
+bathroom:{art:{
+ toiletries:{h:'bath',m:at(146,284,box(0,-5,30,10,'#fff',3)+box(30,-4,6,8,R,1),-8)+at(112,262,box(0,0,14,22,Y,4)+box(4,-6,6,6,R,1),-60)+at(112,276,box(0,0,34,4,B,2)+box(24,-5,10,6,'#fff',1),10),ht:P=>P.up(101,154,-20,box(-7,-22,13,22,Y,2)+box(-4,-28,7,6,R,1))+P.up(101,154,0,box(-7,-26,13,26,O,2)+box(-4,-32,6,6,C,1))+P.up(101,154,18,box(-7,-18,14,18,B,2))},
+ mirror:{h:'bmirror',hm:line('M44 62q12-12 22 0t18-4M46 90q14 10 20-2t18 6','#fff',6)+dot(56,106,7,G)+dot(74,76,5,G),ht:line('M50 78l18-22M54 92l26-32','#fff',4)+star(82,52)},
+ sink:{h:'basin',hm:P=>P.top(150,dot(63,2,22,SLIME,13))+P.face(24,path('M30 152h66q-3 12-9 8-4 12-10 2-8 14-14 0-6 10-12 0-14 8-21-10z',SLIME)),ht:P=>P.face(24,star(88,152))},
+ bath:{h:'bath',hm:P=>P.top(154,dot(205,0,86,'#a89a62',26))+P.face(40,path('M104 168h204v10q-10 14-18 2-10 18-22 2-12 12-22 0-14 22-28 0-10 14-22 2-14 14-26-2-12 14-24 0-12 12-22 0-14 4-20-14z',MUD,'opacity=".75"')),ht:P=>[[140,-8],[160,12],[176,-12],[192,10],[150,18]].map(([x,z])=>P.up(x,152,z,dot(0,-3,11,'#eef8fc'))).join('')+P.up(238,152,4,dot(0,-4,14,Y,9)+dot(9,-16,8,Y)+path('M16-17l9 2-9 3z',R)+dot(11,-18,1.5,'#35152b'))+P.face(38,star(290,182))},
+ toilet:{h:'toilet',hm:P=>P.top(170,dot(360,8,16,SLIME,16))+P.face(33,path('M336 176h48q-2 14-8 8-5 14-11 0-6 12-10 0-8 10-12 0-6 4-7-8z',SLIME))+P.up(360,160,0,line('M-9-34q-8-8 0-16M9-34q-8-8 0-16',SLIME,3)),ht:P=>P.face(33,star(380,172))},
+ towels:{h:'rail',hm:path('M270 60h14l10 52-10 8-8-12-8 4z',O),ht:box(266,60,20,46,O,2)+box(291,60,20,46,B,2)+line('M266 97h20M291 97h20','#fff',3)},
  floor:{m:COMMON.floor.m+path('M150 262q14-10 34 0t30 2q8 12-20 14t-44-16z',B,'opacity=".7"'),t:COMMON.floor.t}}},
-other:{b:'',art:{}}};
+other:{art:{}}};
+if(S.v===5){for(const r of S.rooms)if(r.items)toCorner(r);S.v=6}
 // Jobs in the ready-made lists. Anything else is matched by the words in it.
 const BYTEXT={'Take cups and plates to the kitchen':'cups','Put away things that belong in other rooms':'stray','Put away clean dishes':'dishes','Wash up or load the dishwasher':'washup','Clear the worktops':'worktop','Wipe the worktops':'spill','Throw away empty bottles':'bottles','Put toiletries back in their place':'toiletries','Pick up towels and clothes':'clothes','Vacuum the sofa and floor':'floor'};
 const WORDS=[['bin',/\bempty.*\bbins?\b|recycling|bins? out/],['rubbish',/rubbish|trash|litter|wrappers?|\bbins?\b/],['floor',/vacuum|hoover|sweep|\bmop|carpet|\brug/],['toys',/\btoys?\b|tedd(y|ies)|lego|\bdolls?\b|\bgames?\b|puzzle/],['pens',/\bpens?\b|pencil|crayon|felt.?tip|colouring|stationery/],['towels',/towel/],['clothes',/cloth|laundry|\bsocks?\b|pyjama|jumper|shirt|uniform|wardrobe|\bshoes?\b/],['books',/\bbooks?\b|magazine|comics?\b/],['cups',/\bcups?\b|\bplates?\b|\bmugs?\b|\bglass(es)?\b|\bbowls?\b|\bdish/],['mirror',/mirror/],['window',/curtain|window|\bblinds?\b/],['cables',/cable|charger|remote/],['toilet',/toilet|\bloo\b/],['bath',/\bbath\b|shower/],['sink',/\bsink|\btaps?\b/],['hob',/\bhob\b|cooker|oven/],['fridge',/fridge/],['spill',/worktop|counter/],['cushions',/cushion|blanket|sofa/],['table',/table/],['dust',/dust|shel(f|ves)|polish/],['bed',/\bbed\b|duvet|pillow|bedding/]];
@@ -242,8 +335,7 @@ const colour=(r,k)=>r.colours&&/^#[0-9a-f]{6}$/i.test(r.colours[k])?r.colours[k]
 const parts=r=>{const has=itemsOf(r).map(i=>i.k);return PARTS.filter(([k])=>k==='duvet'?has.includes('bed'):k==='rug'?has.includes('rug'):k==='curtain'?has.includes('window'):true)};
 function paint(){
  const r=cur(),s=document.querySelector('.scene').style;
- for(const [k] of PARTS){const c=colour(r,k);for(const [v,x] of [['--'+k,c],['--'+k+'2',c&&`color-mix(in srgb,${c} ${76}%,#35152b)`]])c?s.setProperty(v,x):s.removeProperty(v)}
- document.querySelectorAll('meta[name=theme-color]').forEach(m=>{m.dataset.was??=m.content;m.content=colour(r,'wall')||m.dataset.was});
+ for(const [k] of PARTS){const c=colour(r,k);for(const [v,x] of [['--'+k,c],['--'+k+'2',c&&`color-mix(in srgb,${c} ${k==='wall'?90:76}%,#35152b)`]])c?s.setProperty(v,x):s.removeProperty(v)}
 }
 function palette(){
  const r=cur(),open=$('paint').getAttribute('aria-expanded')==='true';$('colours').hidden=!open;if(!open)return;
@@ -260,50 +352,74 @@ function palette(){
 }
 let drawn,sel=null;
 const open=b=>$(b).getAttribute('aria-expanded')==='true';
-const layer=i=>{const y=ITEMS[i.k].y;return i.k==='rug'?-2:y===undefined?-1:y+i.y};
+const shape4=(pts,f,x='')=>`<polygon points="${pts.map(p=>p.map(num).join()).join(' ')}" fill="${f}" ${x}/>`;
+const wallL=(h0,h1,t0=0,t1=ROOM)=>[spotAt(t0,0,h1),spotAt(t1,0,h1),spotAt(t1,0,h0),spotAt(t0,0,h0)],wallR=(h0,h1)=>wallL(h0,h1).map(([x,y])=>[2*OX-x,y]);
+const SHELL=shape4([spotAt(0,0,-9),spotAt(ROOM,0,-9),spotAt(ROOM,ROOM,-9),spotAt(0,ROOM,-9)],'var(--floor2)')
+ +shape4([spotAt(0,0),spotAt(ROOM,0),spotAt(ROOM,ROOM),spotAt(0,ROOM)],'var(--floor)','id="floor"')+shape4(wallL(0,TALL),'var(--wall)','id="wall"')+shape4(wallR(0,TALL),'var(--wall2)')
+ +shape4(wallL(0,11),'#fff6ea')+shape4(wallR(0,11),'#efe3d2')+`<path d="M${spotAt(ROOM,0,TALL)}L${spotAt(0,0,TALL)}L${spotAt(0,ROOM,TALL)}" fill="none" stroke="#fff6ea" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M${spotAt(0,0,0)}V${spotAt(0,0,TALL)[1]}" stroke="black" stroke-width="2" opacity=".12"/>`;
 function art(){
- const r=cur(),p=plan(r),L=itemsOf(r),edit=open('things'),key=JSON.stringify([r.id,r.kind,p.map(x=>x.k),L]);
+ const r=cur(),p=plan(r),L=itemsOf(r),key=JSON.stringify([r.id,r.kind,p.map(x=>x.k),L]);
  if(drawn!==key){drawn=key;
-  const tidy=(x,s)=>s?`<g class="tidy" data-k="${x.k}">${s}</g>`:'',junk=(x,s)=>s?`<g class="junk" data-k="${x.k}">${s}</g>`:'',host=new Set();
-  const draw1=i=>{const first=!host.has(i.k);host.add(i.k);const mine=first?p.filter(x=>x.a.h===i.k):[],own=s=>WHOLE.includes(i.k)?tint(i,s):s;
-   return `<g class="item" data-i="${i.id}" transform="translate(${+i.x||0} ${+i.y||0})">${tint(i,ITEMS[i.k].d)}${mine.some(x=>x.k==='bed'||x.k==='cushions'||x.k==='window')?'':tint(i,ITEMS[i.k].idle)}${mine.map(x=>tidy(x,own(x.a.ht))).join('')}${mine.map(x=>junk(x,own(x.a.hm))).join('')}</g>`};
-  const S1=L.map((i,n)=>[i,n]).sort((a,b)=>layer(a[0])-layer(b[0])||a[1]-b[1]).map(a=>a[0]),back=S1.filter(i=>layer(i)<0),front=S1.filter(i=>layer(i)>=0);
-  $('art').innerHTML='<rect x="-600" y="-600" width="1600" height="810" fill="var(--wall)"/><rect x="-600" y="208" width="1600" height="1500" fill="var(--floor)"/><rect x="-600" y="202" width="1600" height="9" fill="#fff6ea"/>'
-  +back.map(draw1).join('')+(SCENE[r.kind]||SCENE.other).b+p.map(x=>tidy(x,x.a.t)).join('')
-  +front.map(draw1).join('')
-  +[...p].sort((a,b)=>(b.k==='floor')-(a.k==='floor')).map(x=>junk(x,x.a.m)).join('')+'<rect id="ring" rx="6" fill="none"/>'}
+  const tidy=(x,s)=>s?`<g class="tidy" data-k="${x.k}">${s}</g>`:'',junk=(x,s)=>s?`<g class="junk" data-k="${x.k}">${s}</g>`:'',host={};
+  for(const i of L)host[i.k]??=i.id;
+  const one=i=>{const d=ITEMS[i.k],mine=host[i.k]===i.id?p.filter(x=>x.a.h===i.k):[],whole=WHOLE.includes(i.k),[x,y]=where(i,L);
+   // Job drawings keep their own colours unless they repeat part of the item
+   const marks=[],keep=s=>whole?s:(marks.push(s),`<!--${marks.length-1}-->`);
+   const inner=model(i,P=>(d.idle&&!mine.some(x=>x.a.ht===d.idle||['bed','cushions','window'].includes(x.k))?onItem(P,d,d.idle):'')+mine.map(x=>keep(tidy(x,onItem(P,d,x.a.ht)))).join('')+mine.map(x=>keep(junk(x,onItem(P,d,x.a.hm)))).join(''));
+   return`<g class="item" data-i="${i.id}"><g transform="translate(${num(x)} ${num(y)}) scale(${i.f==='l'?-S3:S3} ${S3})">${d.small?'<circle cy="-16" r="26" fill="transparent"/>':''}${tint(i,inner).replace(/<!--(\d+)-->/g,(_,n)=>marks[n])}</g></g>`};
+  const all=inOrder(L),low=all.filter(i=>!solid(i)),rest=all.filter(solid);
+  $('art').innerHTML=SHELL+low.map(one).join('')+p.map(x=>tidy(x,lie(x.k,x.a.t))).join('')+rest.map(one).join('')
+  +[...p].sort((a,b)=>(b.k==='floor')-(a.k==='floor')).map(x=>junk(x,lie(x.k,x.a.m))).join('')+'<rect id="ring" rx="8" fill="none"/>';spread(rest)}
  for(const x of p)$('art').querySelectorAll(`[data-k="${x.k}"]`).forEach(g=>g.classList.toggle('gone',g.classList.contains('junk')===x.done));
- $('art').classList.toggle('edit',edit);ring();
+ $('art').classList.toggle('edit',open('things'));ring();
+}
+// Lay each mess on the nearest bit of floor that no furniture is covering
+function spread(furniture){
+ const full=furniture.map(i=>shape(i.id).getBBox()),covered=(x,y,w,h)=>full.reduce((n,b)=>n+Math.max(0,Math.min(x+w,b.x+b.width-6)-Math.max(x,b.x+6))*Math.max(0,Math.min(y+h,b.y+b.height-6)-Math.max(y,b.y+6)),0);
+ for(const g of $('art').querySelectorAll('.junk>.lie')){
+  if(g.parentNode.dataset.k==='floor')continue;
+  const{x,y,width:w,height:h}=g.parentNode.getBBox(),now=covered(x,y,w,h);let best=null,far=now?1e9:0;
+  for(let X=20;X<=780-w;X+=20)for(let Y=250;Y<=600-h;Y+=15){
+   let d=Math.hypot(X-x,(Y-y)*1.3);if(d>=far||(d+=covered(X,Y,w,h)*.4)>=far)continue;
+   const on=[[X,Y+h*.6],[X+w,Y+h*.6],[X+w*.25,Y+h],[X+w*.75,Y+h]].every(([p,q])=>{const[a,b]=floorAt(p,q);return a>4&&b>4&&a<ROOM-4&&b<ROOM-4});
+   if(on){best=[X,Y];far=d}}
+  if(best)g.setAttribute('transform',`translate(${best[0]-x} ${best[1]-y}) `+g.getAttribute('transform'));
+  full.push(g.parentNode.getBBox());
+ }
 }
 // The dashed outline around the item being moved
 const shape=i=>[...$('art').querySelectorAll('.item')].find(g=>g.dataset.i===i);
 function ring(){
  const g=open('things')&&sel&&shape(sel),q=$('ring');if(!q)return;q.setAttribute('visibility',g?'visible':'hidden');if(!g)return;
- const b=g.getBBox(),i=itemsOf(cur()).find(i=>i.id===sel);
- for(const [k,v] of [['x',b.x+i.x-4],['y',b.y+i.y-4],['width',b.width+8],['height',b.height+8]])q.setAttribute(k,v);
+ const b=g.getBBox();for(const [k,v] of [['x',b.x-4],['y',b.y-4],['width',b.width+8],['height',b.height+8]])q.setAttribute(k,v);
 }
-function place(i,x,y){const b=shape(i.id).getBBox(),cx=b.x+b.width/2,cy=b.y+b.height/2;i.x=Math.round(Math.min(390,Math.max(10,cx+x))-cx);i.y=Math.round(Math.min(290,Math.max(10,cy+y))-cy)}
 const mine=()=>cur().items=itemsOf(cur());
-const move=(dx,dy)=>{const i=mine().find(i=>i.id===sel);if(i){place(i,i.x+dx,i.y+dy);save();art()}};
+const move=(dx,dy)=>{const L=mine(),i=L.find(i=>i.id===sel);if(i){const[x,y]=where(i,L);goTo(i,x+dx,y+dy,L);save();art()}};
+const turn=()=>{const L=mine(),i=L.find(i=>i.id===sel);if(!i)return;i.f=i.f==='l'?'r':'l';keepIn(i);save();art()};
 let drag=null;
 const point=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform($('art').getScreenCTM().inverse());
-$('art').addEventListener('pointerdown',e=>{const g=open('things')&&e.target.closest('.item');if(!g||drag)return;e.preventDefault();
- const i=mine().find(i=>i.id===g.dataset.i),q=point(e);sel=i.id;drag={i,g,x:i.x-q.x,y:i.y-q.y,id:e.pointerId};$('art').setPointerCapture(e.pointerId);ring();things()});
-$('art').addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const q=point(e);place(drag.i,drag.x+q.x,drag.y+q.y);drag.g.setAttribute('transform',`translate(${drag.i.x} ${drag.i.y})`);ring()});
-for(const n of ['pointerup','pointercancel'])$('art').addEventListener(n,e=>{if(drag&&e.pointerId===drag.id){drag=null;save();art()}});
+// The item under the finger. One already chosen wins over a bigger one in front of it.
+function picked(e,q){
+ const g=e.target.closest('.item'),s=sel&&shape(sel);if(!s||s===g)return g;
+ const b=s.getBBox(),size=x=>{const c=x.getBBox();return c.width*c.height};
+ return q.x>b.x&&q.x<b.x+b.width&&q.y>b.y&&q.y<b.y+b.height&&(!g||size(g)>=size(s)*.9)?s:g;
+}
+$('art').addEventListener('pointerdown',e=>{if(!open('things')||drag)return;const q=point(e),g=picked(e,q);if(!g)return;e.preventDefault();
+ const L=mine(),i=L.find(i=>i.id===g.dataset.i),[x,y]=where(i,L);sel=i.id;drag={i,L,x:x-q.x,y:y-q.y,id:e.pointerId};$('art').setPointerCapture(e.pointerId);ring();things()});
+$('art').addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const q=point(e),first=!drag.to;drag.to=[drag.x+q.x,drag.y+q.y];
+ if(first)requestAnimationFrame(()=>{if(drag&&drag.to){goTo(drag.i,...drag.to,drag.L);drag.to=null;art()}})});
+for(const n of ['pointerup','pointercancel'])$('art').addEventListener(n,e=>{if(drag&&e.pointerId===drag.id){if(drag.to)goTo(drag.i,...drag.to,drag.L);drag=null;save();art()}});
 function add(k){
- let nid;change(ITEMS[k].n+' added',()=>{const L=mine();nid=id();L.push({id:nid,k,x:0,y:0})});sel=nid;
- const i=cur().items.find(i=>i.id===nid),b=shape(nid).getBBox(),step=cur().items.length%5*14-28;
- if(k!=='rug')place(i,200+step-b.x-b.width/2,ITEMS[k].y===undefined?56-b.y-b.height/2:284-b.y-b.height);
- save();art();things();
+ let nid;change(ITEMS[k].n+' added',()=>{const L=mine(),w=ITEMS[k].wall;nid=id();const i=w?{id:nid,k,f:'r',t:120,h:165}:{id:nid,k,f:'r',a:235,b:235};L.push(i);settle(i,L)});
+ sel=nid;art();things();
 }
 function things(){
  const on=open('things');$('items').hidden=!on;if(!on){sel=null;return}
  const r=cur(),L=itemsOf(r);if(!L.some(i=>i.id===sel))sel=null;
- const pic=i=>tint(i,ITEMS[i.k].d)+tint(i,ITEMS[i.k].idle);
+ const pic=i=>tint(i,model(i,(P,d)=>onItem(P,d,d.idle)));
  const tile=(i,label,fn)=>{const k=i.k;const b=el('button',{type:'button',className:'tile',innerHTML:`<svg viewBox="0 0 10 10" aria-hidden="true"><g>${pic(i)}</g></svg>`,onclick:fn},el('span',{textContent:ITEMS[k].n}));b.setAttribute('aria-label',label);return b};
  const s=L.find(i=>i.id===sel),btn=(t,label,fn,c='')=>{const b=el('button',{type:'button',textContent:t,className:c,onclick:fn});b.setAttribute('aria-label',label);return b};
- const bar=el('div',{className:'bar'},...(s?[el('strong',{textContent:ITEMS[s.k].n}),btn('←','Move left',()=>move(-10,0)),btn('→','Move right',()=>move(10,0)),btn('↑','Move up',()=>move(0,-10)),btn('↓','Move down',()=>move(0,10)),btn('Remove','Remove '+ITEMS[s.k].n,()=>change(ITEMS[s.k].n+' removed',()=>{const L=mine();cur().items=L.filter(i=>i.id!==s.id);sel=null}),'main')]:[el('span',{textContent:L.length?'Tap an item to move it, change its colour or remove it. You can drag it in the picture.':'Nothing here yet. Add something below.'})]));
+ const bar=el('div',{className:'bar'},...(s?[el('strong',{textContent:ITEMS[s.k].n}),...(ITEMS[s.k].wall?[]:[btn('Turn','Turn '+ITEMS[s.k].n+' round',turn,'turn')]),btn('←','Move left',()=>move(-10,0)),btn('→','Move right',()=>move(10,0)),btn('↑','Move up',()=>move(0,-10)),btn('↓','Move down',()=>move(0,10)),btn('Remove','Remove '+ITEMS[s.k].n,()=>change(ITEMS[s.k].n+' removed',()=>{const L=mine();cur().items=L.filter(i=>i.id!==s.id);sel=null}),'main')]:[el('span',{textContent:L.length?'Tap an item to move it, change its colour or remove it. You can drag it in the picture.':'Nothing here yet. Add something below.'})]));
  if(s){
   const strip=el('div',{className:'sw strip'}),mix1=el('input',{type:'color',id:'mix-item',title:'Any colour',value:HEX.test(s.c)?s.c:'#e4472b'});
   const mark=c=>{strip.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===(c||'')));mix1.classList.toggle('on',!!c&&!PAINT.some(p=>p[1]===c))};
