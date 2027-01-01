@@ -189,6 +189,7 @@ floor:{m:[[120,246],[148,250],[164,288],[205,290],[226,250],[262,256],[318,284],
 dust:{h:'shelf',hm:web(302,86)+dot(190,79,14,G2,3)+dot(245,79,17,G2,3),ht:star(306,74)},
 cables:{m:line('M300 252q20-18 26 0t-16 10 20 10 24-16 10 14','#35152b',3)+at(330,276,box(0,0,30,11,'#35152b',4)+dot(6,5.5,2,R)+dot(14,5.5,2,C)+dot(21,5.5,2,C),-12)},
 bottles:{m:at(262,262,box(0,0,32,13,B,5)+box(32,3,7,7,C,2),14)+at(238,284,box(0,0,28,12,O,5)+box(28,3,7,6,C,2),-10)},
+table:{h:'dtable',hm:P=>P.top(0,dot(70,14,20,SLIME,11)+dot(100,-14,8,MUD,6))+P.up(36,0,-12,cup(-10,-19,'#fff'))+P.up(36,0,18,dot(0,0,14,'#fff',6)+dot(0,-1,7,G2,3))+P.up(100,0,8,cup(-10,-19,O)),ht:P=>P.up(65,0,0,path('M-9-18h18l-3 18h-12z',B)+line('M0-18v-14M-4-18l-6-10M4-18l6-10','#4f9a54',2.5)+dot(0,-34,5,R)+dot(-10,-30,5,Y)+dot(10,-30,5,O))},
 stray:{m:dot(296,278,12,O)+line('M286 274q10 7 20 1','#fff',3)+sock(268,254,10)+at(318,256,box(0,0,30,24,'#c9a987',2)+line('M0 7h30M15 0v24','#a98660',2))}};
 const EXTRA=[at(150,276,box(0,0,30,20,'#c9a987',2)+line('M15 0v20','#a98660',3)),dot(262,284,11,O)+line('M253 280q9 7 18 1','#fff',3),sock(300,268,8),at(196,284,path('M-12-10h24l5 22h-34z',B)+line('M-6-10q6-12 12 0',B2,3))].map(m=>({m}));
 // Where each mess lies: the middle of its drawing, then where that goes in the picture.
@@ -229,6 +230,8 @@ drawers:{n:'Drawers',cx:204,fy:222,w:184,D:52,top:94,g:P=>P.cube(112,128,184,94,
 bedside:{n:'Bedside table',cx:20,fy:44,w:40,D:36,g:P=>P.cube(0,0,40,44,-18,18,W)+P.rear(18,box(4,5,32,34,W2,2))+P.face(18,box(4,5,32,15,WOODY,2)+box(4,24,32,15,WOODY,2)+dot(20,12,2,Y)+dot(20,31,2,Y))+P.up(20,-2,0,dot(0,-9,9,R)+dot(0,-9,6.5,'#fff')+line('M0-13v4h3','#35152b',1.5))},
 desk:{n:'Desk',cx:48,fy:58,w:96,D:50,top:58,g:P=>P.cube(4,7,6,51,-22,-16,W2)+P.cube(4,7,6,51,16,22,W2)+P.cube(60,7,32,51,-20,20,WOODY)+P.face(20,line('M64 24h24M64 41h24',W2,2)+dot(76,16,2,Y)+dot(76,33,2,Y))+P.cube(0,0,96,7,-25,25,W)+P.cube(24,-3,14,3,-14,-4,'#35152b')+P.cube(12,-28,40,26,-11,-8,'#35152b')+P.face(-8,box(15,-25,34,19,B,1))},
 chair:{n:'Chair',cx:17,fy:62,w:36,D:34,g:P=>P.cube(0,36,5,26,-16,-11,W2)+P.cube(30,36,5,26,-16,-11,W2)+P.cube(0,0,5,36,-16,16,B,3)+P.cube(0,36,5,26,11,16,W2)+P.cube(30,36,5,26,11,16,W2)+P.cube(5,30,31,7,-16,16,B,3)},
+dtable:{n:'Dining table',cx:65,fy:56,w:130,D:80,top:56,g:(P,h)=>[[4,-36],[118,-36],[4,28],[118,28]].map(([x,z])=>P.cube(x,8,8,48,z,z+8,W2)).join('')+P.cube(4,8,122,7,-36,36,W2)+P.cube(0,0,130,8,-40,40,W)+h},
+dchair:{n:'Dining chair',cx:16,fy:70,w:32,D:32,g:P=>P.cube(0,42,4,28,-16,-12,W2)+P.cube(28,42,4,28,-16,-12,W2)+P.cube(0,0,4,36,-16,-12,W)+P.cube(4,3,24,9,-16,-12,W)+P.cube(4,18,24,7,-16,-12,W)+P.cube(28,0,4,36,-16,-12,W)+P.cube(0,42,4,28,12,16,W2)+P.cube(28,42,4,28,12,16,W2)+P.cube(0,37,32,5,-16,16,W)+P.cube(2,33,28,4,-11,15,C,2)},
 coffee:{n:'Coffee table',cx:201,fy:274,w:146,D:60,top:36,g:(P,h)=>P.cube(134,246,8,28,-26,-18,W2)+P.cube(260,246,8,28,-26,-18,W2)+P.cube(134,246,8,28,18,26,W2)+P.cube(260,246,8,28,18,26,W2)+P.cube(128,238,146,9,-30,30,W)+h},
 tv:{n:'TV',cx:358,fy:220,w:80,D:38,z:3,g:(P,h)=>P.cube(322,176,72,44,-19,19,W)+P.face(19,line('M358 180v36',W2,2))+P.cube(346,172,24,4,-8,8,'#35152b')+P.cube(318,124,80,49,-3,2,'#35152b')+P.face(3,box(323,129,70,38,B2,2)+path('M330 160l22-28h10l-22 28z','#fff','opacity=".14"'))+P.rear(3,box(338,138,40,20,'#5a4568',3))+h},
 lamp:{n:'Lamp',round:1,up:1,cx:345,fy:212,w:42,D:42,g:P=>P.face(0,line('M345 208v-92',W,6)+path('M326 80h38l13 38h-64z',O)+dot(345,118,32,'#fff3b8',5)+dot(345,209,20,W,6))},
@@ -266,7 +269,7 @@ rail:{n:'Towel rail',wall:1,cx:289,cy:84,w:58,H:50,z:8,g:(P,h)=>P.face(8,line('M
 // Which drawn colours change when an item is recoloured: m the main one, d darker, l lighter, s slightly lighter.
 const WOOD={[W]:'m',[W2]:'d',[WOODY]:'l'},PORCELAIN={'#fff':'m','#e3e9ee':'l'};
 const TINT={bathmat:{[MAT]:'m',[MAT2]:'d'},toiletmat:{[MAT]:'m',[MAT2]:'d'},window:{'var(--curtain)':'m','var(--curtain2)':'d'},rug:{'var(--rug)':'m','var(--rug2)':'d'},bed:{'var(--duvet)':'m','var(--duvet2)':'d'},
-sofa:{'#2d7fa6':'m',[B]:'s',[B2]:'d'},armchair:{'#2d7fa6':'m',[B]:'s',[B2]:'d'},wardrobe:WOOD,door:WOOD,drawers:WOOD,bedside:WOOD,desk:WOOD,coffee:WOOD,tv:WOOD,shelf:WOOD,mirror:WOOD,picture:WOOD,chair:{[B]:'m'},lamp:{[O]:'m'},
+sofa:{'#2d7fa6':'m',[B]:'s',[B2]:'d'},armchair:{'#2d7fa6':'m',[B]:'s',[B2]:'d'},wardrobe:WOOD,door:WOOD,drawers:WOOD,bedside:WOOD,desk:WOOD,coffee:WOOD,dtable:WOOD,dchair:WOOD,tv:WOOD,shelf:WOOD,mirror:WOOD,picture:WOOD,chair:{[B]:'m'},lamp:{[O]:'m'},
 toybox:{[O]:'m',[R]:'d'},bin:{[G]:'m','#6f7c88':'d'},basket:{'#c9a987':'m','#a98660':'d'},beanbag:{'#7f55b8':'m','#63409a':'d'},plant:{[O]:'m',[R]:'d'},fish:{[R]:'m'},guitar:{[O]:'m'},
 football:{'#fff':'m'},teddy:{'#a8673a':'m','#e0b184':'l'},cat:{'#6b5a66':'m','#d3c4cc':'l'},clock:{'#35152b':'m'},bunting:{[R]:'m',[Y]:'l',[B]:'m',[O]:'l','#7f55b8':'m','#7cc36a':'l'},lights:{'#fff3b8':'l',[Y]:'m'},
 kunit:{'#f0dcc6':'m',[C]:'l'},corner:{'#f0dcc6':'m',[C]:'l'},sinkunit:{'#f0dcc6':'m',[C]:'l'},oven:{[G2]:'m'},dishwasher:{[G2]:'m'},microwave:{[G2]:'m'},washer:{'#fff':'m'},dryer:{'#fff':'m'},fridge:{[G2]:'m'},bath:PORCELAIN,basin:PORCELAIN,toilet:PORCELAIN,bmirror:{[G]:'m'},rail:{[G]:'m'}};
@@ -327,8 +330,25 @@ function goTo(i,x,y,L){
 const inFront=(i,j,n)=>{const x=onLeft(j)?'b':'a';return{...i,f:j.f,a:j.a,b:j.b,[x]:j[x]+(isBack(j)?-n:n)}};
 // The place where a toilet mat fits round the foot of a toilet
 const round=(i,j)=>inFront(i,j,18*S3),fitted=(i,j)=>{const c=round(i,j);return i.f===c.f&&Math.abs(i.a-c.a)<1&&Math.abs(i.b-c.b)<1};
-// Move or turn a toilet and take its mat along
-function withMat(i,L,go){const mats=i.k==='toilet'?L.filter(m=>m.k==='toiletmat'&&fitted(m,i)):[];go();for(const m of mats)Object.assign(m,round(m,i))}
+// Where a dining chair goes at a table: the side it is nearest, facing in, with the seat a little way under
+const TUCK=12;
+function tuck(c,t,side){
+ const[p,q]=foot(t),[s]=foot(c),da=c.a-t.a,db=c.b-t.b,along=side?side==='a':Math.abs(da)-p>Math.abs(db)-q,n=along?da:db,d=(along?p:q)+s-TUCK,slide=(v,m)=>Math.max(s-m,Math.min(m-s,v));
+ return along?{...c,f:n>0?'R':'r',a:t.a+(n>0?d:-d),b:t.b+slide(db,q)}:{...c,f:n>0?'L':'l',b:t.b+(n>0?d:-d),a:t.a+slide(da,p)};
+}
+const off=(c,d)=>Math.hypot(c.a-d.a,c.b-d.b);
+const clash=(c,L)=>L.some(j=>j.id!==c.id&&j.k!=='dtable'&&solid(j)&&!ITEMS[j.k].small&&meet(c,j))||['a','b'].some((x,n)=>c[x]<foot(c)[n]-1||c[x]>ROOM-foot(c)[n]+1);
+// Places round a table: pairs on the long sides, then one at each end
+function seats(c,t){
+ const[p,q]=foot(t),long=p>q,far=(long?q:p)+1,half=(long?p:q)/2;
+ return[[far,-half],[-far,-half],[far,half],[-far,half]].map(([x,y])=>{const k={...c,a:t.a+(long?y:x),b:t.b+(long?x:y)};return tuck(k,t,long?'b':'a')}).concat([1,-1].map(s=>tuck({...c,a:t.a+(long?s*p:0),b:t.b+(long?0:s*q)},t,long?'a':'b')));
+}
+// Move or turn a toilet or table and take its mat or chairs along
+function withMat(i,L,go){
+ const mats=i.k==='toilet'?L.filter(m=>m.k==='toiletmat'&&fitted(m,i)):[],was={...i},chairs=i.k==='dtable'?L.filter(c=>{if(c.k!=='dchair')return false;const t=tuck(c,i);return t.f===c.f&&off(t,c)<3}):[];
+ go();for(const m of mats)Object.assign(m,round(m,i));
+ for(const c of chairs){let da=c.a-was.a,db=c.b-was.b;if(i.f!==was.f){[da,db]=[db,-da];c.f=TURN[c.f]}c.a=i.a+da;c.b=i.b+db;keepIn(c)}
+}
 // A corner unit facing r fits the corner at the back, L the right one, R the front one and l the left one.
 // For each: which way along a and b its corner is.
 const INTO={r:[-1,-1],L:[-1,1],R:[1,1],l:[1,-1]};
@@ -337,6 +357,10 @@ const nearCorner=(i,L,n)=>Object.keys(INTO).map(f=>inCorner(i,f)).find(c=>Math.a
 // Slide a unit that is nearly in line with a wall or another unit the rest of the way
 function snap(i,L){
  if(i.k==='toiletmat'){const c=L.filter(j=>j.k==='toilet').map(j=>round(i,j)).find(c=>Math.hypot(c.a-i.a,c.b-i.b)<28);if(c)Object.assign(i,c);return}
+ if(i.k==='dchair'){
+  const c=L.filter(j=>j.k==='dtable').map(t=>tuck(i,t)).filter(c=>off(c,i)<34).sort((p,q)=>off(p,i)-off(q,i))[0];
+  if(c){const x=c.f==='r'||c.f==='R'?'b':'a',free=[0,8,-8,16,-16,24,-24,32,-32,40,-40].map(n=>({...c,[x]:c[x]+n})).find(c=>!clash(c,L));if(free)Object.assign(i,free)}
+  return}
  if(i.k==='corner'){const c=nearCorner(i,L,45);if(c){Object.assign(i,c);return}}
  if(!ITEMS[i.k].line)return;const h=foot(i),N=16,others=L.filter(j=>j!==i&&ITEMS[j.k].line).map(j=>({j,h:foot(j)}));
  // a again at the end, as moving b can make room
@@ -348,6 +372,7 @@ function snap(i,L){
 function fit(i,L){
  const d=ITEMS[i.k],rest=L.filter(j=>j!==i),free=c=>!rest.some(j=>solid(j)&&meet(c,j)),inside=c=>{const k=keepIn({...c});return Math.abs(k.a-c.a)<1&&Math.abs(k.b-c.b)<1},tries=[];
  if(d.sits){const on=TOPS.flatMap(k=>rest.filter(j=>j.k===k)).find(j=>!rest.some(s=>under(s,[j])));return on?Object.assign(i,{f:on.f,a:on.a,b:on.b}):null}
+ if(i.k==='dchair'){const c=rest.filter(j=>j.k==='dtable').flatMap(t=>seats(i,t)).find(c=>!clash(c,L));return c?Object.assign(i,c):null}
  if(d.flat){const k=i.k==='toiletmat'?'toilet':i.k==='bathmat'?'bath':'',j=k&&rest.find(j=>j.k===k&&!rest.some(m=>m.k===i.k&&Math.hypot(m.a-j.a,m.b-j.b)<100));return j?keepIn(Object.assign(i,i.k==='toiletmat'?round(i,j):inFront(i,j,foot(j)[onLeft(j)?1:0]+d.D*S3/2+6))):null}
  if(!d.line)return null;
  if(i.k==='corner')for(const f of ['r','L','l'])tries.push(inCorner(i,f));
@@ -364,7 +389,9 @@ function inOrder(L){
  const wall=L.filter(i=>ITEMS[i.k].wall),rugs=L.filter(i=>ITEMS[i.k].flat).sort((i,j)=>ITEMS[j.k].w*ITEMS[j.k].D-ITEMS[i.k].w*ITEMS[i.k].D),rest=L.filter(solid).sort((x,y)=>x.a+x.b-y.a-y.b),out=[];
  const behind=(x,y)=>{const u=under(x,L),v=under(y,L);if(v===x)return true;if(u===y)return false;const[p,q]=foot(x),[s,t]=foot(y);
   const A=x.a+p<=y.a-s+1,B2=x.b+q<=y.b-t+1,A2=y.a+s<=x.a-p+1,C2=y.b+t<=x.b-q+1;
-  if((A||B2)&&!(A2||C2))return true;if((A2||C2)&&!(A||B2))return false;return!u===!v?null:!u};
+  if((A||B2)&&!(A2||C2))return true;if((A2||C2)&&!(A||B2))return false;if(!u!==!v)return!u;
+  // Overlapping, like a chair pushed under a table: go by the side it sticks out of
+  const m=Math.max(y.a-s-x.a-p,y.b-t-x.b-q),n=Math.max(x.a-p-y.a-s,x.b-q-y.b-t);return m>=0||m===n?null:m>n};
  while(rest.length){let n=rest.findIndex(i=>!rest.some(j=>j!==i&&behind(j,i)));if(n<0)n=0;out.push(...rest.splice(n,1))}
  return[...wall,...rugs,...out];
 }
