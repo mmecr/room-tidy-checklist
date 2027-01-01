@@ -207,10 +207,12 @@ const tidyCushions=P=>P.face(-6,box(126,147,36,35,O,8)+box(246,147,36,35,Y,8),12
 const WOODY='#94532f';
 // Things people can add, move and remove. cx and fy are the middle and foot of the drawing, w and D its width and depth.
 // up: drawn facing the viewer. small: can stand on things that have a top. wall: hangs on a wall, and cy is its middle.
+// stands: a wall thing that always reaches down to the floor.
 // round: looks the same from every side. back: how a flat drawing looks from behind.
 // idle: how it looks when no job is linked to it.
 const ITEMS={
 window:{n:'Window',wall:1,cx:66,cy:84,w:78,H:100,z:0,idle:at(34,40,blind(17,14)),g:(P,h)=>P.face(0,box(34,40,64,88,C)+box(40,46,52,76,'var(--sky)',1)+dot(79,70,7,'#fff3b8')+line('M66 46v76M40 84h52',C,4))+h},
+door:{n:'Door',wall:1,stands:1,cx:39,cy:78,w:78,H:156,g:P=>P.cube(0,0,78,156,0,3,C)+P.face(3,box(7,7,64,149,W,1)+[[14,15],[42,15]].map(([x,y])=>box(x,y,22,58,WOODY,2)+box(x,y+68,22,58,WOODY,2)).join(''))+P.face(6,dot(65,88,4.5,Y))},
 rug:{n:'Rug',round:1,cx:204,fy:262,w:200,D:200,g:P=>P.top(262,dot(204,0,100,'var(--rug2)')+dot(204,0,84,'var(--rug)'))},
 bed:{n:'Bed',cx:206,fy:232,w:200,D:96,top:52,idle:madeBed,g:(P,h)=>P.cube(106,134,14,98,-47,47,W)+P.cube(120,206,174,14,-44,44,W2)+P.cube(120,187,174,20,-43,43,'var(--bed)',3)+h+P.cube(294,182,12,50,-47,47,W)},
 sofa:{n:'Sofa',cx:205,fy:230,w:216,D:84,top:48,idle:tidyCushions,g:(P,h)=>seat(P,98,140,214,2,h)},
@@ -249,7 +251,7 @@ rail:{n:'Towel rail',wall:1,cx:289,cy:84,w:58,H:50,z:8,g:(P,h)=>P.face(8,line('M
 // Which drawn colours change when an item is recoloured: m the main one, d darker, l lighter, s slightly lighter.
 const WOOD={[W]:'m',[W2]:'d',[WOODY]:'l'},PORCELAIN={'#fff':'m','#e3e9ee':'l'};
 const TINT={window:{'var(--curtain)':'m','var(--curtain2)':'d'},rug:{'var(--rug)':'m','var(--rug2)':'d'},bed:{'var(--duvet)':'m','var(--duvet2)':'d'},
-sofa:{'#2d7fa6':'m',[B]:'s',[B2]:'d'},armchair:{'#2d7fa6':'m',[B]:'s',[B2]:'d'},wardrobe:WOOD,drawers:WOOD,bedside:WOOD,desk:WOOD,coffee:WOOD,tv:WOOD,shelf:WOOD,mirror:WOOD,picture:WOOD,chair:{[B]:'m'},lamp:{[O]:'m'},
+sofa:{'#2d7fa6':'m',[B]:'s',[B2]:'d'},armchair:{'#2d7fa6':'m',[B]:'s',[B2]:'d'},wardrobe:WOOD,door:WOOD,drawers:WOOD,bedside:WOOD,desk:WOOD,coffee:WOOD,tv:WOOD,shelf:WOOD,mirror:WOOD,picture:WOOD,chair:{[B]:'m'},lamp:{[O]:'m'},
 toybox:{[O]:'m',[R]:'d'},bin:{[G]:'m','#6f7c88':'d'},basket:{'#c9a987':'m','#a98660':'d'},beanbag:{'#7f55b8':'m','#63409a':'d'},plant:{[O]:'m',[R]:'d'},fish:{[R]:'m'},guitar:{[O]:'m'},
 football:{'#fff':'m'},teddy:{'#a8673a':'m','#e0b184':'l'},cat:{'#6b5a66':'m','#d3c4cc':'l'},clock:{'#35152b':'m'},bunting:{[R]:'m',[Y]:'l',[B]:'m',[O]:'l','#7f55b8':'m','#7cc36a':'l'},lights:{'#fff3b8':'l',[Y]:'m'},
 units:{'#f0dcc6':'m',[C]:'l'},fridge:{[G2]:'m'},bath:PORCELAIN,basin:PORCELAIN,toilet:PORCELAIN,bmirror:{[G]:'m'},rail:{[G]:'m'}};
@@ -275,20 +277,22 @@ const clamp=(v,lo,hi)=>lo>hi?(lo+hi)/2:Math.round(Math.min(hi,Math.max(lo,v)));
 const onLeft=i=>i.f==='l'||i.f==='L',isBack=i=>i.f==='L'||i.f==='R',TURN={r:'L',L:'R',R:'l',l:'r'},SWAP={l:'r',r:'l',L:'R',R:'L'};
 const foot=i=>{const{w,D}=ITEMS[i.k];return(onLeft(i)?[w,D]:[D,w]).map(n=>n*S3/2)};
 function keepIn(i){
- const d=ITEMS[i.k];if(d.wall){i.t=clamp(+i.t||0,d.w*S3/2,ROOM-d.w*S3/2);i.h=clamp(+i.h||0,d.H*S3/2+6,TALL-d.H*S3/2-4)}
+ const d=ITEMS[i.k];if(d.wall){i.t=clamp(+i.t||0,d.w*S3/2,ROOM-d.w*S3/2);i.h=d.stands?d.H*S3/2:clamp(+i.h||0,d.H*S3/2+6,TALL-d.H*S3/2-4)}
  else{const[p,q]=foot(i);i.a=clamp(+i.a||0,p,ROOM-p);i.b=clamp(+i.b||0,q,ROOM-q)}return i;
 }
 const meet=(i,j,gap=0)=>{const[p,q]=foot(i),[s,t]=foot(j);return Math.abs(i.a-j.a)<p+s+gap&&Math.abs(i.b-j.b)<q+t+gap};
 const solid=i=>!ITEMS[i.k].wall&&i.k!=='rug';
 const wallMeet=(i,j)=>i.f===j.f&&Math.abs(i.t-j.t)<(ITEMS[i.k].w+ITEMS[j.k].w)*S3/2&&Math.abs(i.h-j.h)<(ITEMS[i.k].H+ITEMS[j.k].H)*S3/2;
-// The nearest place to where i is that nothing else is using
-function settle(i,L){
- keepIn(i);if(i.k==='rug')return i;const wall=ITEMS[i.k].wall,rest=L.filter(j=>j!==i&&(wall?ITEMS[j.k].wall:solid(j))),hit=c=>rest.some(j=>wall?wallMeet(c,j):meet(c,j,2));
+// Whether furniture j stands right in front of a door i
+const blocks=(i,j)=>{const[p,q]=foot(j),[t,half,gap]=onLeft(i)?[j.a,p,j.b-q]:[j.b,q,j.a-p];return gap<60&&Math.abs(t-i.t)<half+ITEMS[i.k].w*S3/2};
+// The nearest place to where i is that nothing else is using. A door also keeps clear of furniture if there is room.
+function settle(i,L,clear=ITEMS[i.k].stands){
+ keepIn(i);if(i.k==='rug')return i;const wall=ITEMS[i.k].wall,rest=L.filter(j=>j!==i&&(wall?ITEMS[j.k].wall:solid(j))),hit=c=>rest.some(j=>wall?wallMeet(c,j):meet(c,j,2))||clear&&L.some(j=>solid(j)&&blocks(c,j));
  if(!hit(i))return i;let best=null,far=1e9;
  for(const f of [i.f,SWAP[i.f]])for(let p=0;p<=ROOM;p+=15)for(let q=0;q<=ROOM;q+=15){
   const c=keepIn(wall?{...i,f,t:p,h:q}:{...i,f,a:p,b:q}),[x,y]=where(i),[u,v]=where(c),d=Math.hypot(x-u,y-v)+(f===i.f?0:60);
   if(d<far&&!hit(c)){best=c;far=d}}
- return best?Object.assign(i,best):i;
+ return best?Object.assign(i,best):clear?settle(i,L,false):i;
 }
 // Small things stand on top of whatever furniture is under them
 const under=(i,L)=>ITEMS[i.k].small?L.filter(j=>ITEMS[j.k].top&&Math.abs(i.a-j.a)<=foot(j)[0]&&Math.abs(i.b-j.b)<=foot(j)[1]).sort((x,y)=>ITEMS[y.k].top-ITEMS[x.k].top)[0]:null;
@@ -451,7 +455,7 @@ function things(){
  const pic=i=>tint(i,model({...i,f:'r'},(P,d)=>onItem(P,d,d.idle)));
  const tile=(i,label,fn)=>{const k=i.k;const b=el('button',{type:'button',className:'tile',innerHTML:`<svg viewBox="0 0 10 10" aria-hidden="true"><g>${pic(i)}</g></svg>`,onclick:fn},el('span',{textContent:ITEMS[k].n}));b.setAttribute('aria-label',label);return b};
  const s=L.find(i=>i.id===sel),btn=(t,label,fn,c='')=>{const b=el('button',{type:'button',textContent:t,className:c,onclick:fn});b.setAttribute('aria-label',label);return b};
- const bar=el('div',{className:'bar'},...(s?[el('strong',{textContent:ITEMS[s.k].n}),...(ITEMS[s.k].wall||ITEMS[s.k].round?[]:[btn('Turn','Turn '+ITEMS[s.k].n+' round',turn,'turn')]),btn('←','Move left',()=>move(-10,0)),btn('→','Move right',()=>move(10,0)),btn('↑','Move up',()=>move(0,-10)),btn('↓','Move down',()=>move(0,10)),btn('Remove','Remove '+ITEMS[s.k].n,()=>change(ITEMS[s.k].n+' removed',()=>{const L=mine();cur().items=L.filter(i=>i.id!==s.id);sel=null}),'main')]:[el('span',{textContent:L.length?'Tap an item to move it, change its colour or remove it. You can drag it in the picture.':'Nothing here yet. Add something below.'})]));
+ const bar=el('div',{className:'bar'},...(s?[el('strong',{textContent:ITEMS[s.k].n}),...(ITEMS[s.k].wall||ITEMS[s.k].round?[]:[btn('Turn','Turn '+ITEMS[s.k].n+' round',turn,'turn')]),btn('←','Move left',()=>move(-10,0)),btn('→','Move right',()=>move(10,0)),...(ITEMS[s.k].stands?[]:[btn('↑','Move up',()=>move(0,-10)),btn('↓','Move down',()=>move(0,10))]),btn('Remove','Remove '+ITEMS[s.k].n,()=>change(ITEMS[s.k].n+' removed',()=>{const L=mine();cur().items=L.filter(i=>i.id!==s.id);sel=null}),'main')]:[el('span',{textContent:L.length?'Tap an item to move it, change its colour or remove it. You can drag it in the picture.':'Nothing here yet. Add something below.'})]));
  if(s){
   const strip=el('div',{className:'sw strip'}),mix1=el('input',{type:'color',id:'mix-item',title:'Any colour',value:HEX.test(s.c)?s.c:'#e4472b'});
   const mark=c=>{strip.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===(c||'')));mix1.classList.toggle('on',!!c&&!PAINT.some(p=>p[1]===c))};
