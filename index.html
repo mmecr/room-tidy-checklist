@@ -149,7 +149,7 @@ function pen3(cx,fy,flat,back,w=0,D=0){
  const P={back,
   // Something just in front of an item stays in front of it
   up:(x,y,z,s)=>{const t=back&&z<=D/2?-z:z,[X,Y]=flat?[x-cx,y-fy]:pt(fx(x),y,t);return mark(fx(x),fx(x),y-30,y,t,t)+`<g transform="translate(${num(X)} ${num(Y)})">${s}</g>`},
-  face:(z,s)=>flat?`<g transform="translate(${-cx} ${-fy})">${s}</g>`:!back?plane(z,s):z>0?'':mark(L,R,-1e4,1e4,-z,-z)+plane(-z,s,true),
+  face:(z,s,x0=L,x1=R)=>flat?`<g transform="translate(${-cx} ${-fy})">${s}</g>`:!back?plane(z,s):z>0?'':mark(2*cx-x1,2*cx-x0,-1e4,1e4,-z,-z)+plane(-z,s,true),
   // Drawn on the back of an item, so only seen once it is turned round
   rear:(z,s)=>back?mark(L,R,-1e4,1e4,z,z)+plane(z,s):'',
   top:(y,s,z=[-D/2,D/2])=>mark(L,R,y,y,-z[1],-z[0])+(back?`<g transform="matrix(${-K} ${-Q} ${K} ${-Q} ${num(K*cx)} ${num(y-fy+Q*cx)})">${s}</g>`:`<g transform="matrix(${K} ${Q} ${-K} ${Q} ${num(-K*cx)} ${num(y-fy-Q*cx)})">${s}</g>`),
@@ -197,7 +197,13 @@ const lie=(k,s)=>{if(!s)return'';const[x,y,X,Y]=LIES[k]||LIES.floor,z=k==='floor
 const leaf=(x,y,a,l=17)=>at(x,y,dot(0,-l,7,'#4f9a54',l)+line(`M0 0v${-l*1.6}`,'#3b7a41',1.5),a);
 const madeBed=P=>P.cube(124,178,28,10,-38,-3,'#fff',4)+P.cube(124,178,28,10,3,38,'#fff',4)+P.cube(162,180,132,24,-45,47,'var(--duvet)',4)+P.cube(160,179,16,20,-45,48,'var(--bed)',4)
  +P.top(179,line('M215-42V44M255-42V44','var(--duvet2)',2))+P.face(49,line('M215 181v20M255 181v20','var(--duvet2)',2))+P.up(196,172,4,teddy(0,0,.75));
-const tidyCushions=P=>P.face(-14,box(128,148,38,36,O,8)+box(238,148,38,36,Y,8))+P.cube(178,172,50,10,-14,16,R,2);
+// A sofa or armchair: x and y are its top left, w its width and n how many cushions wide. The arms and seat start where the back ends, so nothing overlaps.
+function seat(P,x,y,w,n,h){
+ const F='#2d7fa6',a=x+20,b=x+w-20,c=(b-a)/n,each=f=>Array.from({length:n},(_,i)=>f(a+i*c)).join(''),legs=z=>P.cube(x+5,y+82,9,8,z,z+9,W2)+P.cube(x+w-14,y+82,9,8,z,z+9,W2);
+ return legs(-38)+legs(28)+P.cube(x,y,w,82,-42,-20,F,2)+P.cube(x,y+28,20,54,-20,40,F,2)+P.cube(a,y+60,b-a,22,-20,35,B2)
+ +each(X=>P.cube(X+1,y+42,c-2,18,-20,38,B,2))+each(X=>P.cube(X+2,y+9,c-4,33,-20,-9,B,3))+(P.back?'':P.top(y+42,`<rect x="${a}" y="-9" width="${b-a}" height="6" fill="black" opacity=".16"/>`))+h+P.cube(b,y+28,20,54,-20,40,F,2);
+}
+const tidyCushions=P=>P.face(-6,box(126,147,36,35,O,8)+box(246,147,36,35,Y,8),126,282)+P.cube(180,173,50,9,-4,26,R,2);
 const WOODY='#94532f';
 // Things people can add, move and remove. cx and fy are the middle and foot of the drawing, w and D its width and depth.
 // up: drawn facing the viewer. small: can stand on things that have a top. wall: hangs on a wall, and cy is its middle.
@@ -207,8 +213,8 @@ const ITEMS={
 window:{n:'Window',wall:1,cx:66,cy:84,w:78,H:100,z:0,idle:at(34,40,blind(17,14)),g:(P,h)=>P.face(0,box(34,40,64,88,C)+box(40,46,52,76,'var(--sky)',1)+dot(79,70,7,'#fff3b8')+line('M66 46v76M40 84h52',C,4))+h},
 rug:{n:'Rug',round:1,cx:204,fy:262,w:200,D:200,g:P=>P.top(262,dot(204,0,100,'var(--rug2)')+dot(204,0,84,'var(--rug)'))},
 bed:{n:'Bed',cx:206,fy:232,w:200,D:96,top:52,idle:madeBed,g:(P,h)=>P.cube(106,134,14,98,-47,47,W)+P.cube(120,206,174,14,-44,44,W2)+P.cube(120,187,174,20,-43,43,'var(--bed)',3)+h+P.cube(294,182,12,50,-47,47,W)},
-sofa:{n:'Sofa',cx:204,fy:230,w:216,D:84,top:48,idle:tidyCushions,g:(P,h)=>P.cube(106,222,10,8,-36,-26,W2)+P.cube(292,222,10,8,-36,-26,W2)+P.cube(106,222,10,8,26,36,W2)+P.cube(292,222,10,8,26,36,W2)+P.cube(102,140,204,82,-40,-20,'#2d7fa6',5)+P.cube(98,166,22,56,-40,40,'#2d7fa6',5)+P.cube(118,198,174,24,-22,36,B2)+P.cube(120,182,170,18,-20,40,B,4)+h+P.cube(290,166,22,56,-40,40,'#2d7fa6',5)},
-armchair:{n:'Armchair',cx:50,fy:90,w:104,D:84,top:48,g:(P,h)=>[[-36,-26],[26,36]].map(([p,q])=>P.cube(6,82,10,8,p,q,W2)+P.cube(84,82,10,8,p,q,W2)).join('')+P.cube(2,0,96,82,-40,-20,'#2d7fa6',5)+P.cube(-2,28,22,54,-40,40,'#2d7fa6',5)+P.cube(18,58,64,24,-22,36,B2)+P.cube(20,42,60,18,-20,40,B,4)+h+P.cube(80,28,22,54,-40,40,'#2d7fa6',5)},
+sofa:{n:'Sofa',cx:205,fy:230,w:216,D:84,top:48,idle:tidyCushions,g:(P,h)=>seat(P,98,140,214,2,h)},
+armchair:{n:'Armchair',cx:53,fy:90,w:106,D:84,top:48,g:(P,h)=>seat(P,0,0,106,1,h)},
 wardrobe:{n:'Wardrobe',cx:38,fy:116,w:76,D:46,g:P=>P.cube(0,0,76,116,-23,23,W)+P.rear(23,box(5,6,66,104,W2,2))+P.face(23,box(5,6,31,98,WOODY,2)+box(40,6,31,98,WOODY,2)+dot(32,56,2.5,Y)+dot(44,56,2.5,Y))},
 drawers:{n:'Drawers',cx:204,fy:222,w:184,D:52,top:94,g:P=>P.cube(112,128,184,94,-26,26,W)+P.rear(26,box(120,136,168,78,W2,2))+P.face(26,[134,174].map(y=>box(120,y,82,34,WOODY,2)+box(206,y,82,34,WOODY,2)+dot(161,y+17,3,Y)+dot(247,y+17,3,Y)).join(''))},
 bedside:{n:'Bedside table',cx:20,fy:44,w:40,D:36,g:P=>P.cube(0,0,40,44,-18,18,W)+P.rear(18,box(4,5,32,34,W2,2))+P.face(18,box(4,5,32,15,WOODY,2)+box(4,24,32,15,WOODY,2)+dot(20,12,2,Y)+dot(20,31,2,Y))+P.up(20,-2,0,dot(0,-9,9,R)+dot(0,-9,6.5,'#fff')+line('M0-13v4h3','#35152b',1.5))},
@@ -240,16 +246,16 @@ basin:{n:'Sink',cx:63,fy:230,w:66,D:46,g:(P,h)=>P.cube(54,166,18,64,-10,10,'#e3e
 toilet:{n:'Toilet',cx:360,fy:230,w:50,D:66,g:(P,h)=>P.cube(338,126,44,46,-32,-14,'#fff',3)+P.cube(335,120,50,7,-33,-12,'#e3e9ee',3)+P.cube(347,196,26,34,-20,16,'#fff',3)+P.cube(338,178,44,20,-16,30,'#fff',7)+P.cube(336,171,48,7,-16,32,'#e3e9ee',5)+h},
 bmirror:{n:'Wall mirror',wall:1,cx:63,cy:82,w:58,H:84,z:3,g:(P,h)=>P.cube(34,40,58,84,0,3,G,3)+P.face(3,box(39,45,48,74,'var(--sky)',7))+h},
 rail:{n:'Towel rail',wall:1,cx:289,cy:84,w:58,H:50,z:8,g:(P,h)=>P.face(8,line('M262 62h54',G,5))+h}};
-// Which drawn colours change when an item is recoloured: m the main one, d darker, l lighter.
+// Which drawn colours change when an item is recoloured: m the main one, d darker, l lighter, s slightly lighter.
 const WOOD={[W]:'m',[W2]:'d',[WOODY]:'l'},PORCELAIN={'#fff':'m','#e3e9ee':'l'};
 const TINT={window:{'var(--curtain)':'m','var(--curtain2)':'d'},rug:{'var(--rug)':'m','var(--rug2)':'d'},bed:{'var(--duvet)':'m','var(--duvet2)':'d'},
-sofa:{'#2d7fa6':'m',[B]:'l',[B2]:'d'},armchair:{'#2d7fa6':'m',[B]:'l',[B2]:'d'},wardrobe:WOOD,drawers:WOOD,bedside:WOOD,desk:WOOD,coffee:WOOD,tv:WOOD,shelf:WOOD,mirror:WOOD,picture:WOOD,chair:{[B]:'m'},lamp:{[O]:'m'},
+sofa:{'#2d7fa6':'m',[B]:'s',[B2]:'d'},armchair:{'#2d7fa6':'m',[B]:'s',[B2]:'d'},wardrobe:WOOD,drawers:WOOD,bedside:WOOD,desk:WOOD,coffee:WOOD,tv:WOOD,shelf:WOOD,mirror:WOOD,picture:WOOD,chair:{[B]:'m'},lamp:{[O]:'m'},
 toybox:{[O]:'m',[R]:'d'},bin:{[G]:'m','#6f7c88':'d'},basket:{'#c9a987':'m','#a98660':'d'},beanbag:{'#7f55b8':'m','#63409a':'d'},plant:{[O]:'m',[R]:'d'},fish:{[R]:'m'},guitar:{[O]:'m'},
 football:{'#fff':'m'},teddy:{'#a8673a':'m','#e0b184':'l'},cat:{'#6b5a66':'m','#d3c4cc':'l'},clock:{'#35152b':'m'},bunting:{[R]:'m',[Y]:'l',[B]:'m',[O]:'l','#7f55b8':'m','#7cc36a':'l'},lights:{'#fff3b8':'l',[Y]:'m'},
 units:{'#f0dcc6':'m',[C]:'l'},fridge:{[G2]:'m'},bath:PORCELAIN,basin:PORCELAIN,toilet:PORCELAIN,bmirror:{[G]:'m'},rail:{[G]:'m'}};
 const HEX=/^#[0-9a-f]{6}$/i,mix=(c,to,n)=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*n+parseInt(to.slice(i,i+2),16)*(1-n)).toString(16).padStart(2,'0')).join('');
 function tint(i,s){
- if(!s||!HEX.test(i.c))return s||'';const m={m:i.c,d:mix(i.c,'#35152b',.74),l:mix(i.c,'#ffffff',.6)},T=TINT[i.k];
+ if(!s||!HEX.test(i.c))return s||'';const m={m:i.c,d:mix(i.c,'#35152b',.74),l:mix(i.c,'#ffffff',.6),s:mix(i.c,'#ffffff',.86)},T=TINT[i.k];
  return s.replace(/"(#[0-9a-f]{3,6}|var\(--\w+\))"/g,(a,c)=>T[c]?`"${m[T[c]]}"`:a);
 }
 // Things drawn on these items repeat part of the item, so they take its colour too.
@@ -315,7 +321,7 @@ const SCENE={
 bedroom:{art:{bed:{h:'bed',ht:madeBed,
  hm:P=>P.top(187,line('M150-20q12 20 2 44M172-30q-8 20 4 40','var(--bed2)',2.5))+P.up(140,176,-20,at(0,0,box(-22,-11,44,22,'#fff',10),-18))+P.up(236,196,8,at(-230,-196,path('M178 196q-8-14 2-24 4-20 26-17 10-18 34-9 18-12 31 4 21 3 18 24l5 30q4 22-12 26-12 7-20-4-13 5-18-8 0-12-12-14-13 8-24-1-14 6-30-7z','var(--duvet)')+line('M208 166q12 12 6 26M242 156q-6 18 8 32M270 168q-10 14-2 30M278 206q6 10 2 20','var(--duvet2)',3.5)))+P.up(150,232,74,at(0,0,box(-22,-11,44,22,'#fff',10),14))}}},
 living:{art:{
- cushions:{h:'sofa',ht:tidyCushions,hm:P=>P.face(-12,at(190,150,box(0,0,36,34,Y,8),32))+P.up(262,186,16,at(-254,-196,path('M230 176q24-16 48 2l8 40q-14 10-22-2-10 14-20 0-12 6-16-8z',R)+line('M246 180q6 14 0 30M264 180q-2 14 4 28',R2,3)))+P.up(150,226,62,box(-18,-16,36,32,O,8))},
+ cushions:{h:'sofa',ht:tidyCushions,hm:P=>P.face(-6,at(190,150,box(0,0,36,34,Y,8),32),180,236)+P.up(262,186,16,at(-254,-196,path('M230 176q24-16 48 2l8 40q-14 10-22-2-10 14-20 0-12 6-16-8z',R)+line('M246 180q6 14 0 30M264 180q-2 14 4 28',R2,3)))+P.up(150,226,62,box(-18,-16,36,32,O,8))},
  table:{h:'coffee',hm:P=>P.top(238,dot(214,4,24,SLIME,14)+dot(160,-10,9,MUD,7))+P.face(30,path('M206 238h12v14q-6 6-6 0t-6-3z',SLIME)),ht:P=>P.up(240,234,0,star(0,0))},
  dust:{h:'tv',hm:web(396,126)+dot(340,172,13,G2,3)+dot(376,125,12,G2,3),ht:star(384,138)},
  cups:{h:'coffee',hm:P=>P.up(146,238,0,cup(-10,-19,'#fff'))+P.up(182,238,12,dot(0,0,15,'#fff',6)+dot(0,-1,8,G2,3))},
