@@ -1,6 +1,6 @@
 // Lets the app open without internet. Uses the newest version when online.
 // Other apps share this web address, so only touch caches that start with "room-tidy-".
-const CACHE = "room-tidy-v16";
+const CACHE = "room-tidy-v17";
 const FILES = ["./", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "fonts/fredoka.woff2", "fonts/nunito.woff2"];
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys()
