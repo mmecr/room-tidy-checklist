@@ -133,7 +133,7 @@ const plate=(x,y,c=C)=>box(x-15,y,30,5,c,2);
 const web=(x,y)=>line(`M${x} ${y}l-34 4M${x} ${y}l-26 22M${x} ${y}l-5 32M${x-13} ${y+2}q4 6 3 7t7 4M${x-24} ${y+3}q7 9 6 12t14 8`,'#fff',1.6);
 const bin=(x,y)=>path(`M${x} ${y}h28l-4 34h-20z`,G)+box(x-2,y-3,32,6,'#6f7c88',3)+line(`M${x+9} ${y+9}l1 18M${x+19} ${y+9}l-1 18`,'#6f7c88',2);
 // A blackout roller blind: plain fabric of the given length, on a roll at the top of the window.
-const blind=(len,roll)=>box(-4,0,72,len,'var(--curtain)',1)+box(-4,len-6,72,6,'var(--curtain2)',2)+line(`M32 ${len}v7`,C,2)+dot(32,len+9,3,C)+box(-7,-roll/2-1,78,roll,'var(--curtain2)',roll/2)+box(-3,-roll/2+1,70,roll*.3,'var(--curtain)',2)+box(-10,-roll/2-2,5,roll+2,C,2)+box(69,-roll/2-2,5,roll+2,C,2);
+const blind=(len,roll)=>box(-4,0,72,len,'var(--curtain)',1)+`<path d="M-4 0v${len}h72V0" fill="none" stroke="black" stroke-width="2" opacity=".28"/>`+box(-4,len-6,72,6,'var(--curtain2)',2)+line(`M32 ${len}v7`,C,2)+dot(32,len+9,3,C)+box(-7,-roll/2-1,78,roll,'var(--curtain2)',roll/2)+box(-3,-roll/2+1,70,roll*.3,'var(--curtain)',2)+box(-10,-roll/2-2,5,roll+2,C,2)+box(69,-roll/2-2,5,roll+2,C,2);
 const teddy=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})">${dot(-9,-26,5,'#a8673a')+dot(9,-26,5,'#a8673a')+dot(-11,11,7,'#a8673a')+dot(11,11,7,'#a8673a')+dot(0,2,13,'#a8673a',14)+dot(0,4,7,'#e0b184',8)+dot(0,-18,12,'#a8673a')+dot(0,-14,5,'#e0b184',4)+dot(-4,-20,1.6,'#35152b')+dot(4,-20,1.6,'#35152b')+dot(0,-16,1.8,'#35152b')}</g>`;
 // The room is a corner seen from above. Floor positions are a (along the left wall) and b (along the right wall), 0 to ROOM from the corner.
 // Things on a wall have t (along it from the corner) and h (height of their middle). f is the side a thing faces from: l or r.
@@ -161,13 +161,13 @@ function pen3(cx,fy,flat,back,w=0,D=0){
 }
 // Change the drawing in every marked piece, leaving the marks alone
 const eachPiece=(s,f)=>s?s.split(/(\u0001[^\u0002]*\u0002)/).map(p=>p&&p[0]!=='\u0001'?f(p):p).join(''):'';
-// Restack marked pieces from back to front
+// Restack marked pieces from back to front. The messy and tidy pieces of one job never show together, so they don't affect each other.
 function arrange(s){
  if(!s.includes('\u0001'))return s;
- const L=s.split('\u0001').filter(Boolean).map(p=>{const[m,g]=p.split('\u0002');return{b:m.split(',').map(Number),g}}),out=[];
+ const L=s.split('\u0001').filter(Boolean).map(p=>{const[m,g]=p.split('\u0002'),[,is,job]=g.match(/^<(?:!--\d+ <)?g class="(tidy|junk)" data-k="(\w+)"/)||[];return{b:m.split(',').map(Number),g,is,job}}),out=[];
  // How clearly p is behind q. When pieces sink into each other, the one that sinks least decides.
- const gap=(p,q)=>Math.max(q[0]-p[1],q[4]-p[5],p[2]-q[3]),behind=({b:p},{b:q})=>{const A=gap(p,q),B=gap(q,p);return A>=0&&B>=0?0:Math.sign(A-B)};
- while(L.length){let n=L.findIndex((p,i)=>!L.some((q,j)=>{if(i===j)return;const o=behind(q,p);return o>0||!o&&j<i&&overlap(p.b,q.b)}));out.push(L.splice(Math.max(n,0),1)[0].g)}
+ const gap=(p,q)=>Math.max(q[0]-p[1],q[4]-p[5],p[2]-q[3]),behind=({b:p,is,job},{b:q,is:is2,job:job2})=>{if(job&&job===job2&&is!==is2)return null;const A=gap(p,q),B=gap(q,p);return A>=0&&B>=0?0:Math.sign(A-B)};
+ while(L.length){let n=L.findIndex((p,i)=>!L.some((q,j)=>{if(i===j)return;const o=behind(q,p);return o>0||o===0&&j<i&&overlap(p.b,q.b)}));out.push(L.splice(Math.max(n,0),1)[0].g)}
  return out.join('');
 }
 // Whether two pieces share space, so the order they were drawn in matters
@@ -176,7 +176,7 @@ const overlap=(p,q)=>!(p[1]<q[0]||q[1]<p[0]||p[5]<q[4]||q[5]<p[4]);
 // Some belong to an item (h). Their hm and ht are drawn on that item and move with it. Functions draw with the item's own pen.
 const bag=(x,y,a)=>at(x,y,path('M-10-5l4 2h12l4-2v12l-4-2H-6l-4 2z',O),a);
 const COMMON={
-window:{h:'window',hm:at(34,40,blind(92,9)),ht:at(34,40,blind(17,14))},
+window:{h:'window',all:1,hm:at(34,40,blind(92,9)),ht:at(34,40,blind(17,14))},
 rubbish:{h:'bin',m:paper(124,266)+paper(146,280)+bag(104,284,-15),ht:paper(91,198)+paper(103,196)+bin(82,200)},
 bin:{h:'bin',hm:paper(88,196)+paper(103,194)+paper(96,185)+bin(82,200),m:paper(76,240)+bag(108,244,20),ht:star(110,194)},
 clothes:{h:'basket',m:path('M172 246l18-9 8 6h12l8-6 18 9-7 14-8-3v23h-34v-23l-8 3z',B)+path('M187 270h34v10h-34z','#2d7fa6')+sock(232,238,12)+sock(158,262,-20),ht:path('M328 215q6-13 16-9 12-8 22 9z',B)},
@@ -401,7 +401,7 @@ function model(i,hosted=''){
  return(P.back?shadow.replace(/\u0001[^\u0002]*\u0002/g,''):shadow)+arrange((turned&&d.back||d.g)(P,typeof hosted==='function'?hosted(P,d):hosted));
 }
 const onItem=(P,d,s)=>!s?'':typeof s==='function'?s(P):(P.back?P.rear:P.face)(d.z??(d.D||0)/2,s);
-// Things with a worktop, best first. h: what a job's drawing goes on, n: which one of them.
+// Things with a worktop, best first. h: what a job's drawing goes on, n: which one of them, all: on every one of them.
 const TOPS=['kunit','dishwasher','washer','dryer','corner','sinkunit'];
 const SCENE={
 bedroom:{art:{bed:{h:'bed',ht:madeBed,
@@ -490,11 +490,11 @@ function art(){
  const r=cur(),p=plan(r),L=itemsOf(r),key=JSON.stringify([r.id,r.kind,p.map(x=>x.k),L]);
  if(drawn!==key){drawn=key;
   const tidy=(x,s)=>eachPiece(s,q=>`<g class="tidy" data-k="${x.k}">${q}</g>`),junk=(x,s)=>eachPiece(s,q=>`<g class="junk" data-k="${x.k}">${q}</g>`);
-  const one=i=>{const d=ITEMS[i.k],mine=p.filter(x=>x.a.on===i.id),whole=WHOLE.includes(i.k),[x,y]=where(i,L);
+  const one=i=>{const d=ITEMS[i.k],mine=p.filter(x=>x.a.on===i.id||x.a.all&&x.a.h===i.k),whole=WHOLE.includes(i.k),[x,y]=where(i,L);
    // Job drawings keep their own colours unless they repeat part of the item
-   const marks=[],keep=s=>whole?s:eachPiece(s,q=>(marks.push(q),`<!--${marks.length-1}-->`));
+   const marks=[],keep=s=>whole?s:eachPiece(s,q=>(marks.push(q),`<!--${marks.length-1} ${q.slice(0,q.indexOf('>'))}-->`));
    const inner=model(i,P=>(d.idle&&!mine.some(x=>x.a.ht===d.idle||['bed','cushions','window'].includes(x.k))?onItem(P,d,d.idle):'')+mine.map(x=>keep(tidy(x,onItem(P,d,x.a.ht)))).join('')+mine.map(x=>keep(junk(x,onItem(P,d,x.a.hm)))).join(''));
-   return`<g class="item" data-i="${i.id}"><g transform="translate(${num(x)} ${num(y)}) scale(${onLeft(i)?-S3:S3} ${S3})">${d.small?'<circle cy="-16" r="26" fill="transparent"/>':''}${tint(i,inner).replace(/<!--(\d+)-->/g,(_,n)=>marks[n])}</g></g>`};
+   return`<g class="item" data-i="${i.id}"><g transform="translate(${num(x)} ${num(y)}) scale(${onLeft(i)?-S3:S3} ${S3})">${d.small?'<circle cy="-16" r="26" fill="transparent"/>':''}${tint(i,inner).replace(/<!--(\d+)[^>]*-->/g,(_,n)=>marks[n])}</g></g>`};
   const all=inOrder(L),low=all.filter(i=>!solid(i)),rest=all.filter(solid);
   $('art').innerHTML=SHELL+low.map(one).join('')+p.map(x=>tidy(x,lie(x.k,x.a.t))).join('')
   // Crumbs go under the furniture, and bigger things lie in front of it
